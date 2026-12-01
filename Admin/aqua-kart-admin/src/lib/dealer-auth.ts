@@ -3,7 +3,8 @@
 import "server-only";
 import { isBlockedValue, USER_COLLECTION } from "@/lib/customer-store";
 import { DEALER_ROLE } from "@/lib/dealer-store";
-import { adminAuth, adminDb } from "@/lib/firebase-admin";
+import { adminDb } from "@/lib/firebase-admin";
+import { verifyMobileToken } from "@/lib/mobile-auth";
 
 type DealerCheck = { uid: string } | { error: string; status: 401 | 403 };
 
@@ -17,21 +18,13 @@ type DealerCheck = { uid: string } | { error: string; status: 401 | 403 };
 export async function requireApprovedDealer(
   request: Request,
 ): Promise<DealerCheck> {
-  const header = request.headers.get("authorization") ?? "";
-  const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
+  const check = await verifyMobileToken(request);
 
-  if (!token) {
-    return { error: "Please sign in.", status: 401 };
+  if ("error" in check) {
+    return check;
   }
 
-  let uid: string;
-
-  try {
-    // "true" also rejects disabled users and revoked sessions
-    uid = (await adminAuth.verifyIdToken(token, true)).uid;
-  } catch {
-    return { error: "Please sign in again.", status: 401 };
-  }
+  const { uid } = check.user;
 
   // The UID comes from the verified token, never from the request.
   // Read on every request, so rejecting or blocking takes effect immediately.

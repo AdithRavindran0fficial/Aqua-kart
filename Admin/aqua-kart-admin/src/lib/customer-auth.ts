@@ -6,7 +6,8 @@ import {
   isBlockedValue,
   USER_COLLECTION,
 } from "@/lib/customer-store";
-import { adminAuth, adminDb } from "@/lib/firebase-admin";
+import { adminDb } from "@/lib/firebase-admin";
+import { verifyMobileToken } from "@/lib/mobile-auth";
 
 type CustomerCheck = { uid: string } | { error: string; status: 401 | 403 };
 
@@ -20,21 +21,13 @@ type CustomerCheck = { uid: string } | { error: string; status: 401 | 403 };
 export async function requireActiveCustomer(
   request: Request,
 ): Promise<CustomerCheck> {
-  const header = request.headers.get("authorization") ?? "";
-  const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
+  const check = await verifyMobileToken(request);
 
-  if (!token) {
-    return { error: "Please sign in.", status: 401 };
+  if ("error" in check) {
+    return check;
   }
 
-  let uid: string;
-
-  try {
-    // "true" also rejects disabled users and revoked sessions
-    uid = (await adminAuth.verifyIdToken(token, true)).uid;
-  } catch {
-    return { error: "Please sign in again.", status: 401 };
-  }
+  const { uid } = check.user;
 
   // Read on every request, so blocking takes effect immediately.
   // If this read fails, the error stops the request.
