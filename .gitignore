@@ -1,0 +1,27 @@
+# Rules for the whole repository. The admin app also has its own .gitignore.
+
+# Secrets
+.env*
+*adminsdk*.json
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.mobileprovision
+
+# Node and Next.js
+node_modules/
+.next/
+firebase-debug.log
+firestore-debug.log
+
+# .NET MAUI and Visual Studio
+bin/
+obj/
+.vs/
+*.user
+*.suo
+
+# Operating system files
+.DS_Store
+Thumbs.db
