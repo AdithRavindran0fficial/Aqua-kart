@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="Aqua_Kart.Views.Auth.LoginPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:Aqua_Kart.Controls"
+    xmlns:vm="clr-namespace:Aqua_Kart.ViewModels.Auth"
+    x:DataType="vm:LoginViewModel"
+    Title="Sign in"
+    Style="{StaticResource PageStyle}"
+    Shell.NavBarIsVisible="False">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="0,0,0,24">
+
+            <!-- Header with logo -->
+            <Border Style="{StaticResource HeaderBorder}" HeightRequest="270">
+                <Grid>
+                    <Ellipse Style="{StaticResource HeaderBubble}" HeightRequest="180" WidthRequest="180" HorizontalOptions="End" VerticalOptions="Start" Margin="0,-60,-50,0" />
+                    <Ellipse Style="{StaticResource HeaderBubble}" HeightRequest="120" WidthRequest="120" HorizontalOptions="Start" VerticalOptions="End" Margin="-40,0,0,10" />
+
+                    <VerticalStackLayout Spacing="8" VerticalOptions="Center" Padding="24,0,24,24">
+                        <Border BackgroundColor="White" HeightRequest="76" WidthRequest="76" HorizontalOptions="Center" StrokeThickness="0" StrokeShape="RoundRectangle 24">
+                            <!-- Water drop -->
+                            <Path
+                                Data="M20,2 C20,2 5,20 5,31 C5,39.3 11.7,46 20,46 C28.3,46 35,39.3 35,31 C35,20 20,2 20,2 Z"
+                                Fill="{StaticResource CustomerGradient}"
+                                HeightRequest="48"
+                                WidthRequest="40"
+                                HorizontalOptions="Center"
+                                VerticalOptions="Center" />
+                        </Border>
+                        <Label Style="{StaticResource HeaderTitle}" Text="Aqua Kart" SemanticProperties.HeadingLevel="Level1" />
+                        <Label Style="{StaticResource HeaderSubtitle}" Text="Pure water, delivered with care" />
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+
+            <!-- Form -->
+            <Border Style="{StaticResource AuthCard}">
+                <VerticalStackLayout Spacing="16">
+                    <VerticalStackLayout Spacing="4">
+                        <Label FontFamily="OpenSansSemibold" FontSize="22" Text="Welcome back" />
+                        <Label Style="{StaticResource HintLabel}" Text="Sign in as a customer or dealer" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="6">
+                        <Label Style="{StaticResource FieldLabel}" Text="Email" />
+                        <Border Style="{StaticResource FieldBox}">
+                            <controls:FieldEntry Style="{StaticResource FieldEntryStyle}" Keyboard="Email" Placeholder="you@example.com" ReturnType="Next" Text="{Binding Email}" SemanticProperties.Description="Email" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="6">
+                        <Label Style="{StaticResource FieldLabel}" Text="Password" />
+                        <Border Style="{StaticResource FieldBox}">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <controls:FieldEntry x:Name="PasswordEntry" Style="{StaticResource FieldEntryStyle}" IsPassword="True" Placeholder="Enter your password" ReturnType="Done" ReturnCommand="{Binding SignInCommand}" Text="{Binding Password}" SemanticProperties.Description="Password" />
+                                <Button Grid.Column="1" Style="{StaticResource LinkButton}" Clicked="OnTogglePassword" Text="Show" />
+                            </Grid>
+                        </Border>
+                        <Button Style="{StaticResource LinkButton}" HorizontalOptions="End" Command="{Binding ForgotPasswordCommand}" Text="Forgot password?" />
+                    </VerticalStackLayout>
+
+                    <Border Style="{StaticResource MessageBox}" BackgroundColor="{AppThemeBinding Light=#FEF2F2, Dark=#3B1518}" IsVisible="{Binding HasError}">
+                        <Label FontSize="13" Text="{Binding ErrorMessage}" TextColor="{AppThemeBinding Light=#B91C1C, Dark=#FCA5A5}" />
+                    </Border>
+                    <Border Style="{StaticResource MessageBox}" BackgroundColor="{AppThemeBinding Light=#F0FDF4, Dark=#12301C}" IsVisible="{Binding HasInfo}">
+                        <Label FontSize="13" Text="{Binding InfoMessage}" TextColor="{AppThemeBinding Light=#15803D, Dark=#86EFAC}" />
+                    </Border>
+
+                    <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="#0891B2" />
+
+                    <Button Style="{StaticResource GradientButton}" Command="{Binding SignInCommand}" IsEnabled="{Binding IsNotBusy}" Text="Sign in" />
+                </VerticalStackLayout>
+            </Border>
+
+            <HorizontalStackLayout HorizontalOptions="Center" Margin="0,16,0,0" Spacing="2">
+                <Label Style="{StaticResource HintLabel}" Text="New to Aqua Kart?" VerticalOptions="Center" />
+                <Button Style="{StaticResource LinkButton}" Command="{Binding CreateAccountCommand}" Text="Create account" />
+            </HorizontalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

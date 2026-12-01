@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="Aqua_Kart.Views.Auth.RegisterPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:Aqua_Kart.Controls"
+    xmlns:vm="clr-namespace:Aqua_Kart.ViewModels.Auth"
+    x:DataType="vm:RegisterViewModel"
+    Title="Create account"
+    Style="{StaticResource PageStyle}"
+    Shell.NavBarIsVisible="False">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="0,0,0,24">
+
+            <!-- Header. It turns teal when "Dealer" is chosen. -->
+            <Border Style="{StaticResource HeaderBorder}" HeightRequest="200">
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border" Binding="{Binding IsDealer}" Value="True">
+                        <Setter Property="Background" Value="{StaticResource DealerGradient}" />
+                    </DataTrigger>
+                </Border.Triggers>
+                <Grid>
+                    <Ellipse Style="{StaticResource HeaderBubble}" HeightRequest="170" WidthRequest="170" HorizontalOptions="End" VerticalOptions="Start" Margin="0,-60,-45,0" />
+                    <Ellipse Style="{StaticResource HeaderBubble}" HeightRequest="100" WidthRequest="100" HorizontalOptions="Start" VerticalOptions="End" Margin="-35,0,0,0" />
+
+                    <Button
+                        Command="{Binding GoBackCommand}"
+                        Text="‹ Back"
+                        BackgroundColor="Transparent"
+                        TextColor="White"
+                        FontFamily="OpenSansSemibold"
+                        FontSize="16"
+                        HorizontalOptions="Start"
+                        VerticalOptions="Start"
+                        Margin="8,8,0,0" />
+
+                    <VerticalStackLayout Spacing="6" VerticalOptions="Center" Padding="24,16,24,24">
+                        <Label Style="{StaticResource HeaderTitle}" Text="Create account" SemanticProperties.HeadingLevel="Level1" />
+                        <Label Style="{StaticResource HeaderSubtitle}" Text="Join Aqua Kart in a few steps" />
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+
+            <!-- Form -->
+            <Border Style="{StaticResource AuthCard}">
+                <VerticalStackLayout Spacing="16">
+
+                    <Label Style="{StaticResource FieldLabel}" Text="I am registering as" />
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <Border Style="{StaticResource RoleCard}" SemanticProperties.Description="Register as customer">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsCustomer}" Value="True">
+                                    <Setter Property="Stroke" Value="#0891B2" />
+                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#ECFEFF, Dark=#0B2A33}" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding ChooseCustomerCommand}" />
+                            </Border.GestureRecognizers>
+                            <VerticalStackLayout Spacing="2">
+                                <Label FontFamily="OpenSansSemibold" FontSize="16" HorizontalTextAlignment="Center" Text="Customer" />
+                                <Label Style="{StaticResource HintLabel}" FontSize="12" HorizontalTextAlignment="Center" Text="Shop for home" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <Border Grid.Column="1" Style="{StaticResource RoleCard}" SemanticProperties.Description="Register as dealer">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsDealer}" Value="True">
+                                    <Setter Property="Stroke" Value="#0F766E" />
+                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#F0FDFA, Dark=#0C2D29}" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding ChooseDealerCommand}" />
+                            </Border.GestureRecognizers>
+                            <VerticalStackLayout Spacing="2">
+                                <Label FontFamily="OpenSansSemibold" FontSize="16" HorizontalTextAlignment="Center" Text="Dealer" />
+                                <Label Style="{StaticResource HintLabel}" FontSize="12" HorizontalTextAlignment="Center" Text="Sell as a business" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+
+                    <Label Style="{StaticResource HintLabel}" IsVisible="{Binding IsSignedIn}" Text="Your account is ready. Add your details to finish." />
+
+                    <!-- Account -->
+                    <VerticalStackLayout IsVisible="{Binding NeedsAccount}" Spacing="16">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Style="{StaticResource FieldLabel}" Text="Email" />
+                            <Border Style="{StaticResource FieldBox}">
+                                <controls:FieldEntry Style="{StaticResource FieldEntryStyle}" Keyboard="Email" Placeholder="you@example.com" ReturnType="Next" Text="{Binding Email}" SemanticProperties.Description="Email" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="6">
+                            <Label Style="{StaticResource FieldLabel}" Text="Password" />
+                            <Border Style="{StaticResource FieldBox}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <controls:FieldEntry x:Name="PasswordEntry" Style="{StaticResource FieldEntryStyle}" IsPassword="True" Placeholder="At least 6 characters" ReturnType="Next" Text="{Binding Password}" SemanticProperties.Description="Password" />
+                                    <Button Grid.Column="1" Style="{StaticResource LinkButton}" Clicked="OnTogglePasswords" Text="Show" />
+                                </Grid>
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="6">
+                            <Label Style="{StaticResource FieldLabel}" Text="Confirm password" />
+                            <Border Style="{StaticResource FieldBox}">
+                                <controls:FieldEntry x:Name="ConfirmPasswordEntry" Style="{StaticResource FieldEntryStyle}" IsPassword="True" Placeholder="Type the password again" ReturnType="Next" Text="{Binding ConfirmPassword}" SemanticProperties.Description="Confirm password" />
+                            </Border>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+
+                    <!-- Personal details -->
+                    <VerticalStackLayout Spacing="6">
+                        <Label Style="{StaticResource FieldLabel}" Text="Full name" />
+                        <Border Style="{StaticResource FieldBox}">
+                            <controls:FieldEntry Style="{StaticResource FieldEntryStyle}" Keyboard="Text" MaxLength="100" Placeholder="Your name" ReturnType="Next" Text="{Binding Name}" SemanticProperties.Description="Full name" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="6">
+                        <Label Style="{StaticResource FieldLabel}" Text="Phone number" />
+                        <Border Style="{StaticResource FieldBox}">
+                            <controls:FieldEntry Style="{StaticResource FieldEntryStyle}" Keyboard="Telephone" MaxLength="20" Placeholder="+91 98765 43210" Text="{Binding Phone}" SemanticProperties.Description="Phone number" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- Dealer details -->
+                    <VerticalStackLayout IsVisible="{Binding IsDealer}" Spacing="16">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Style="{StaticResource FieldLabel}" Text="Business name" />
+                            <Border Style="{StaticResource FieldBox}">
+                                <controls:FieldEntry Style="{StaticResource FieldEntryStyle}" MaxLength="150" Placeholder="Your business" ReturnType="Next" Text="{Binding BusinessName}" SemanticProperties.Description="Business name" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="6">
+                            <Label Style="{StaticResource FieldLabel}" Text="Business address" />
+                            <Border Style="{StaticResource FieldBox}">
+                                <controls:FieldEditor Style="{StaticResource FieldEditorStyle}" AutoSize="TextChanges" MaxLength="500" Placeholder="Street, city and PIN code" Text="{Binding BusinessAddress}" SemanticProperties.Description="Business address" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <Border Style="{StaticResource MessageBox}" BackgroundColor="{AppThemeBinding Light=#FFFBEB, Dark=#33270B}">
+                            <Label FontSize="13" Text="Dealer accounts can be used after an admin approves them." TextColor="{AppThemeBinding Light=#92400E, Dark=#FCD34D}" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <Border Style="{StaticResource MessageBox}" BackgroundColor="{AppThemeBinding Light=#FEF2F2, Dark=#3B1518}" IsVisible="{Binding HasError}">
+                        <Label FontSize="13" Text="{Binding ErrorMessage}" TextColor="{AppThemeBinding Light=#B91C1C, Dark=#FCA5A5}" />
+                    </Border>
+
+                    <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="#0891B2" />
+
+                    <Button Style="{StaticResource GradientButton}" Command="{Binding SubmitCommand}" IsEnabled="{Binding IsNotBusy}" Text="Create account">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding IsDealer}" Value="True">
+                                <Setter Property="Background" Value="{StaticResource DealerGradient}" />
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+
+                    <Button Style="{StaticResource LinkButton}" IsVisible="{Binding IsSignedIn}" Command="{Binding SignOutCommand}" Text="Use a different account" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

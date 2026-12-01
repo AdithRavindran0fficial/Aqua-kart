@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="Aqua_Kart.Views.Customer.CustomerShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:customer="clr-namespace:Aqua_Kart.Views.Customer"
+    xmlns:catalog="clr-namespace:Aqua_Kart.Views.Catalog"
+    Shell.BackgroundColor="{StaticResource Primary}"
+    Shell.TitleColor="{StaticResource White}"
+    Shell.TabBarForegroundColor="{StaticResource Primary}"
+    Shell.TabBarTitleColor="{StaticResource Primary}">
+    <TabBar>
+        <ShellContent
+            Title="Home"
+            ContentTemplate="{DataTemplate customer:CustomerHomePage}"
+            Route="customer-home" />
+        <ShellContent
+            Title="Products"
+            ContentTemplate="{DataTemplate catalog:ProductListPage}"
+            Route="customer-products" />
+    </TabBar>
+</Shell>

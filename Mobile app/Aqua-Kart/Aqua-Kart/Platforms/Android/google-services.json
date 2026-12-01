@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "538301447772",
+    "project_id": "aquakart-e05b3",
+    "storage_bucket": "aquakart-e05b3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:538301447772:android:d014dd5f3a92c49093f099",
+        "android_client_info": {
+          "package_name": "com.aquakart.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDrho5NZG4KWYPEZdHC8jjbDMlrF270y2Y"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

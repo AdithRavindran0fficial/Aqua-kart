@@ -3,12 +3,24 @@
     x:Class="Aqua_Kart.AppShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:local="clr-namespace:Aqua_Kart"
-    Title="Aqua_Kart">
+    xmlns:shared="clr-namespace:Aqua_Kart.Views.Shared"
+    xmlns:auth="clr-namespace:Aqua_Kart.Views.Auth"
+    Shell.FlyoutBehavior="Disabled"
+    Shell.NavBarIsVisible="False">
 
     <ShellContent
-        Title="Home"
-        ContentTemplate="{DataTemplate local:MainPage}"
-        Route="MainPage" />
+        Title="Aqua Kart"
+        ContentTemplate="{DataTemplate shared:StartupPage}"
+        Route="startup" />
+
+    <ShellContent
+        Title="Sign in"
+        ContentTemplate="{DataTemplate auth:LoginPage}"
+        Route="login" />
+
+    <ShellContent
+        Title="Account"
+        ContentTemplate="{DataTemplate shared:AccountStatusPage}"
+        Route="account-status" />
 
 </Shell>

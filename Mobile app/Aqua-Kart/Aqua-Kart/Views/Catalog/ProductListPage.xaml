@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="Aqua_Kart.Views.Catalog.ProductListPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:models="clr-namespace:Aqua_Kart.Models"
+    xmlns:vm="clr-namespace:Aqua_Kart.ViewModels.Catalog"
+    x:DataType="vm:ProductListViewModel"
+    Title="Products"
+    Style="{StaticResource PageStyle}">
+
+    <Grid Padding="16,8,16,0" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="8">
+        <SearchBar Placeholder="Search products" Text="{Binding SearchText}" />
+
+        <!-- Category bar -->
+        <ScrollView Grid.Row="1" Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+            <HorizontalStackLayout BindableLayout.ItemsSource="{Binding Categories}" Spacing="8">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:CategoryFilter">
+                        <Button
+                            Padding="16,0"
+                            BorderColor="{StaticResource Primary}"
+                            BorderWidth="1"
+                            Command="{Binding SelectCategoryCommand, Source={RelativeSource AncestorType={x:Type vm:ProductListViewModel}}, x:DataType=vm:ProductListViewModel}"
+                            CommandParameter="{Binding .}"
+                            CornerRadius="20"
+                            HeightRequest="40"
+                            Text="{Binding Name}">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="False">
+                                    <Setter Property="BackgroundColor" Value="Transparent" />
+                                    <Setter Property="TextColor" Value="{StaticResource Primary}" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </HorizontalStackLayout>
+        </ScrollView>
+
+        <Label Grid.Row="2" IsVisible="{Binding HasError}" Text="{Binding ErrorMessage}" TextColor="{StaticResource Danger}" />
+
+        <RefreshView Grid.Row="3" Command="{Binding LoadCommand}" IsRefreshing="{Binding IsRefreshing, Mode=TwoWay}">
+            <CollectionView ItemsSource="{Binding Products}">
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="12" />
+                </CollectionView.ItemsLayout>
+
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout Padding="24" Spacing="12">
+                        <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Primary}" />
+                        <Label Style="{StaticResource BodyLabel}" HorizontalTextAlignment="Center" Text="{Binding EmptyMessage}" />
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:Product">
+                        <Border Style="{StaticResource CardBorder}" Padding="12">
+                            <Grid ColumnDefinitions="88,*" ColumnSpacing="12">
+                                <Image Aspect="AspectFill" BackgroundColor="{StaticResource Secondary}" HeightRequest="88" Source="{Binding ImageUrl}" VerticalOptions="Start" WidthRequest="88" />
+                                <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                    <Label FontFamily="OpenSansSemibold" FontSize="16" LineBreakMode="TailTruncation" MaxLines="2" Text="{Binding Name}" />
+                                    <Label Style="{StaticResource BodyLabel}" Text="{Binding CategoryName}" />
+                                    <Label Style="{StaticResource BodyLabel}" LineBreakMode="TailTruncation" MaxLines="2" Text="{Binding Description}" />
+                                    <Label FontFamily="OpenSansSemibold" FontSize="16" Text="{Binding RetailPriceText}" />
+                                    <Label FontFamily="OpenSansSemibold" FontSize="16" IsVisible="{Binding HasWholesalePrice}" Text="{Binding WholesalePriceText}" TextColor="{StaticResource DealerPrimary}" />
+                                    <Label IsVisible="{Binding IsOutOfStock}" Text="Out of stock" TextColor="{StaticResource Danger}" />
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

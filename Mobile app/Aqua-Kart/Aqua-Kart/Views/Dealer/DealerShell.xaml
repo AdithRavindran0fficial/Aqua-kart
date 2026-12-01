@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="Aqua_Kart.Views.Dealer.DealerShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:dealer="clr-namespace:Aqua_Kart.Views.Dealer"
+    xmlns:catalog="clr-namespace:Aqua_Kart.Views.Catalog"
+    Shell.BackgroundColor="{StaticResource DealerPrimary}"
+    Shell.TitleColor="{StaticResource White}"
+    Shell.TabBarForegroundColor="{StaticResource DealerPrimary}"
+    Shell.TabBarTitleColor="{StaticResource DealerPrimary}">
+    <TabBar>
+        <ShellContent
+            Title="Dashboard"
+            ContentTemplate="{DataTemplate dealer:DealerHomePage}"
+            Route="dealer-home" />
+        <ShellContent
+            Title="Products"
+            ContentTemplate="{DataTemplate catalog:ProductListPage}"
+            Route="dealer-products" />
+    </TabBar>
+</Shell>

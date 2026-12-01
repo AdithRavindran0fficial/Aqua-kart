@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="Aqua_Kart.Views.Shared.StartupPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:Aqua_Kart.ViewModels.Shared"
+    x:DataType="vm:StartupViewModel"
+    Style="{StaticResource PageStyle}"
+    Shell.NavBarIsVisible="False">
+
+    <VerticalStackLayout Padding="24" Spacing="12" VerticalOptions="Center">
+        <Label Style="{StaticResource HeadlineLabel}" HorizontalTextAlignment="Center" Text="Aqua Kart" />
+        <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Primary}" />
+
+        <!-- Shown only when the profile could not be loaded -->
+        <VerticalStackLayout IsVisible="{Binding HasError}" Spacing="12">
+            <Label HorizontalTextAlignment="Center" Text="{Binding ErrorMessage}" TextColor="{StaticResource Danger}" />
+            <Button Style="{StaticResource PrimaryButton}" Command="{Binding StartCommand}" Text="Try again" />
+            <Button BackgroundColor="Transparent" TextColor="{StaticResource Primary}" Command="{Binding SignOutCommand}" Text="Sign out" />
+        </VerticalStackLayout>
+    </VerticalStackLayout>
+</ContentPage>
