@@ -1,0 +1,164 @@
+rules_version = '2';
+
+// Aqua Kart Firestore rules.
+//
+// These rules control only the client apps (mobile and web SDKs).
+// The Next.js server uses the Firebase Admin SDK, which ignores these rules,
+// so every API route must check authorization itself.
+//
+// Anything not allowed below is denied. Never add a match such as
+// /{document=**} that allows access: if any rule allows a request, it is allowed.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Helper functions ----------
+
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    // The profile of the signed-in user
+    function myProfile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    // A missing isBlocked means not blocked. Anything except false is blocked.
+    function isNotBlocked(profile) {
+      return profile.get('isBlocked', false) == false;
+    }
+
+    // If the profile does not exist, the check fails and access is denied
+    function isActiveCustomer(userId) {
+      return isOwner(userId)
+        && myProfile().get('role', '') == 'customer'
+        && isNotBlocked(myProfile());
+    }
+
+    function isApprovedDealer() {
+      return request.auth != null
+        && myProfile().get('role', '') == 'dealer'
+        && myProfile().get('dealerStatus', '') == 'approved'
+        && isNotBlocked(myProfile());
+    }
+
+    // Text with at least one character that is not a space, and a length limit
+    function isText(value, maxLength) {
+      return value is string
+        && value.size() <= maxLength
+        && value.matches('(?s).*[^ \\t\\r\\n].*');
+    }
+
+    // ---------- User profiles ----------
+
+    match /users/{userId} {
+      // Own profile only. "get" reads one document; listing users is not allowed.
+      allow get: if isOwner(userId);
+
+      // Active customers may change only name and phone (plus updatedAt)
+      allow update: if isActiveCustomer(userId)
+        && changedFields().hasOnly(['name', 'phone', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time
+        && (!changedFields().hasAny(['name'])
+            || isText(request.resource.data.name, 100))
+        && (!changedFields().hasAny(['phone'])
+            || isText(request.resource.data.phone, 20));
+
+      function changedFields() {
+        return request.resource.data.diff(resource.data).affectedKeys();
+      }
+
+      // No create or delete from client apps
+    }
+
+    // ---------- Cart ----------
+
+    // carts/{userId}/items/{productId}
+    match /carts/{userId}/items/{productId} {
+      allow read, delete: if isActiveCustomer(userId);
+
+      allow create, update: if isActiveCustomer(userId)
+        && request.resource.data.keys().hasOnly(['productId', 'quantity', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['productId', 'quantity', 'updatedAt'])
+        && request.resource.data.productId == productId
+        && request.resource.data.quantity is int
+        && request.resource.data.quantity >= 1
+        && request.resource.data.quantity <= 100
+        && request.resource.data.updatedAt == request.time
+        && isActiveProduct(productId);
+
+      function isActiveProduct(id) {
+        return exists(/databases/$(database)/documents/products/$(id))
+          && get(/databases/$(database)/documents/products/$(id)).data.get('isActive', false) == true;
+      }
+    }
+
+    // ---------- Orders ----------
+
+    // Client apps cannot create or change orders. Prices, totals, stock, order
+    // status and payment status must be set by the server (Admin SDK) in an API
+    // that calls requireActiveCustomer().
+    match /orders/{orderId} {
+      allow read, write: if false;
+
+      match /items/{itemId} {
+        allow read, write: if false;
+      }
+    }
+
+    // ---------- Service bookings ----------
+
+    // An active customer may create a booking for themselves. Afterwards only
+    // the server can read or change it.
+    match /serviceBookings/{bookingId} {
+      allow create: if request.auth != null
+        && isActiveCustomer(request.resource.data.customerId)
+        && isValidBooking(request.resource.data);
+
+      function isValidBooking(data) {
+        return data.keys().hasOnly([
+            'customerId', 'customerName', 'customerPhone', 'customerEmail',
+            'productName', 'serviceType', 'preferredDate', 'address',
+            'latitude', 'longitude', 'problemDescription', 'status', 'createdAt'
+          ])
+          && data.keys().hasAll([
+            'customerId', 'customerName', 'customerPhone', 'productName',
+            'serviceType', 'preferredDate', 'address', 'problemDescription',
+            'status', 'createdAt'
+          ])
+          && isText(data.customerName, 100)
+          && isText(data.customerPhone, 20)
+          && (!('customerEmail' in data) || data.customerEmail == request.auth.token.email)
+          && isText(data.productName, 150)
+          && data.serviceType in
+             ['Installation', 'Repair', 'Filter Replacement', 'Maintenance']
+          && data.preferredDate is timestamp
+          && isText(data.address, 500)
+          && isText(data.problemDescription, 1000)
+          && hasValidLocation(data)
+          // A new booking always starts as Pending, with the server's time
+          && data.status == 'Pending'
+          && data.createdAt == request.time;
+      }
+
+      // Location is optional, but latitude and longitude come together
+      function hasValidLocation(data) {
+        return (!('latitude' in data) && !('longitude' in data))
+          || (data.latitude is number && data.longitude is number
+              && data.latitude >= -90 && data.latitude <= 90
+              && data.longitude >= -180 && data.longitude <= 180);
+      }
+    }
+
+    // ---------- Dealer prices ----------
+
+    // Only approved, active dealers can read one price at a time.
+    // Customers can never read dealer prices. Only the server writes them.
+    match /dealerPrices/{productId} {
+      allow get: if isApprovedDealer();
+    }
+
+    // categories, products, notifications and locks have no rules,
+    // so client apps cannot access them.
+  }
+}
