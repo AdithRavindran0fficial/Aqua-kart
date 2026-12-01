@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Icon from "@/components/dashboard/Icon";
 import Sidebar from "@/components/dashboard/Sidebar";
 
@@ -13,6 +13,19 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
   function closeMenu() {
     setIsMenuOpen(false);
   }
+
+  // The browser may restore this page from memory when Back is pressed.
+  // Reloading makes the server check the session again.
+  useEffect(() => {
+    function reloadIfRestored(event: PageTransitionEvent) {
+      if (event.persisted) {
+        window.location.reload();
+      }
+    }
+
+    window.addEventListener("pageshow", reloadIfRestored);
+    return () => window.removeEventListener("pageshow", reloadIfRestored);
+  }, []);
 
   return (
     <div className="flex h-dvh overflow-hidden bg-slate-50 text-slate-900">

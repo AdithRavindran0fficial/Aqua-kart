@@ -1,13 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Icon from "@/components/dashboard/Icon";
 import { logoutAdmin } from "@/services/authService";
 
 // Uses the existing logout function, then goes to the login page
 export default function DashboardLogoutButton() {
-  const router = useRouter();
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
@@ -17,8 +15,9 @@ export default function DashboardLogoutButton() {
 
     try {
       await logoutAdmin();
-      router.replace("/login");
-      router.refresh();
+      // A full page load clears every dashboard page kept in memory, so the
+      // Back button cannot show them again
+      window.location.replace("/login");
     } catch {
       setErrorMessage("Could not sign out. Please try again.");
       setIsLoading(false);

@@ -2,9 +2,10 @@ import "server-only";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { adminAuth } from "@/lib/firebase-admin";
+import { SESSION_COOKIE_NAME } from "@/lib/session-cookie";
 import type { AdminSession } from "@/types/auth";
 
-export const SESSION_COOKIE_NAME = "admin_session";
+export { SESSION_COOKIE_NAME };
 
 // How long an admin stays signed in (Firebase allows up to 14 days)
 export const SESSION_DURATION_SECONDS = 60 * 60 * 24; // 1 day
