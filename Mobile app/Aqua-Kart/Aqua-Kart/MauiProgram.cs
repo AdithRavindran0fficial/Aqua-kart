@@ -6,6 +6,7 @@ using Aqua_Kart.Services.Auth;
 using Aqua_Kart.Services.Cart;
 using Aqua_Kart.Services.Catalog;
 using Aqua_Kart.Services.Notifications;
+using Aqua_Kart.Services.Dialogs;
 using Aqua_Kart.Services.Orders;
 using Aqua_Kart.Services.ServiceBookings;
 using Aqua_Kart.Services.Shopping;
@@ -101,6 +102,8 @@ namespace Aqua_Kart
 
             // Navigation
             services.AddSingleton<INavigationService, ShellNavigationService>();
+            // Used by checkout, orders and service bookings for confirm and success dialogs
+            services.AddSingleton<IDialogService, DialogService>();
             services.AddTransient<IAppFlow, AppFlow>();
 
             // Pages and their view models

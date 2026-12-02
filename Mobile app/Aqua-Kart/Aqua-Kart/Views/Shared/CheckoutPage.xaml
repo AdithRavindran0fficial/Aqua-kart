@@ -12,10 +12,10 @@
     <ScrollView>
         <VerticalStackLayout Padding="20" Spacing="12">
             <Label FontFamily="OpenSansSemibold" FontSize="18" Text="Delivery address" />
-            <Border Style="{StaticResource FieldBox}"><controls:FieldEntry Placeholder="Street address" Text="{Binding Address}" /></Border>
-            <Border Style="{StaticResource FieldBox}"><controls:FieldEntry Placeholder="City" Text="{Binding City}" /></Border>
-            <Border Style="{StaticResource FieldBox}"><controls:FieldEntry Placeholder="State" Text="{Binding State}" /></Border>
-            <Border Style="{StaticResource FieldBox}"><controls:FieldEntry Placeholder="Postal code" Text="{Binding PostalCode}" /></Border>
+            <Border Style="{StaticResource FieldBox}"><controls:FieldEntry Style="{StaticResource FieldEntryStyle}" Placeholder="Street address" Text="{Binding Address}" /></Border>
+            <Border Style="{StaticResource FieldBox}"><controls:FieldEntry Style="{StaticResource FieldEntryStyle}" Placeholder="City" Text="{Binding City}" /></Border>
+            <Border Style="{StaticResource FieldBox}"><controls:FieldEntry Style="{StaticResource FieldEntryStyle}" Placeholder="State" Text="{Binding State}" /></Border>
+            <Border Style="{StaticResource FieldBox}"><controls:FieldEntry Style="{StaticResource FieldEntryStyle}" Placeholder="Postal code" Text="{Binding PostalCode}" /></Border>
             <Label Style="{StaticResource HintLabel}" Text="Payment: cash on delivery" />
             <Label IsVisible="{Binding HasError}" Text="{Binding ErrorMessage}" TextColor="{StaticResource Danger}" />
             <Button Command="{Binding PlaceOrderCommand}" IsEnabled="{Binding IsNotBusy}" Style="{StaticResource GradientButton}" Text="Place order" />

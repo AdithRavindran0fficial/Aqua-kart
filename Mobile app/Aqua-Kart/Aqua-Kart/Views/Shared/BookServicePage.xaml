@@ -15,7 +15,7 @@
             <Border Style="{StaticResource FieldBox}">
                 <Picker ItemsSource="{Binding TypeNames}" SelectedIndex="{Binding TypeIndex}" Title="Service type" />
             </Border>
-            <Border Style="{StaticResource FieldBox}"><controls:FieldEntry Placeholder="Product, for example RO purifier (optional)" Text="{Binding ProductName}" /></Border>
+            <Border Style="{StaticResource FieldBox}"><controls:FieldEntry Style="{StaticResource FieldEntryStyle}" Placeholder="Product, for example RO purifier (optional)" Text="{Binding ProductName}" /></Border>
             <Border Style="{StaticResource FieldBox}">
                 <Editor AutoSize="TextChanges" HeightRequest="100" MaxLength="1000" Placeholder="Describe the problem or request" Text="{Binding Description}" />
             </Border>
@@ -26,10 +26,10 @@
             </Border>
 
             <Label FontFamily="OpenSansSemibold" FontSize="18" Text="Service address" />
-            <Border Style="{StaticResource FieldBox}"><controls:FieldEntry Placeholder="Street address" Text="{Binding Address}" /></Border>
-            <Border Style="{StaticResource FieldBox}"><controls:FieldEntry Placeholder="City" Text="{Binding City}" /></Border>
-            <Border Style="{StaticResource FieldBox}"><controls:FieldEntry Placeholder="State" Text="{Binding State}" /></Border>
-            <Border Style="{StaticResource FieldBox}"><controls:FieldEntry Placeholder="Postal code" Text="{Binding PostalCode}" /></Border>
+            <Border Style="{StaticResource FieldBox}"><controls:FieldEntry Style="{StaticResource FieldEntryStyle}" Placeholder="Street address" Text="{Binding Address}" /></Border>
+            <Border Style="{StaticResource FieldBox}"><controls:FieldEntry Style="{StaticResource FieldEntryStyle}" Placeholder="City" Text="{Binding City}" /></Border>
+            <Border Style="{StaticResource FieldBox}"><controls:FieldEntry Style="{StaticResource FieldEntryStyle}" Placeholder="State" Text="{Binding State}" /></Border>
+            <Border Style="{StaticResource FieldBox}"><controls:FieldEntry Style="{StaticResource FieldEntryStyle}" Placeholder="Postal code" Text="{Binding PostalCode}" /></Border>
 
             <Label IsVisible="{Binding HasError}" Text="{Binding ErrorMessage}" TextColor="{StaticResource Danger}" />
             <Button Command="{Binding BookCommand}" IsEnabled="{Binding IsNotBusy}" Style="{StaticResource GradientButton}" Text="Book service" />
