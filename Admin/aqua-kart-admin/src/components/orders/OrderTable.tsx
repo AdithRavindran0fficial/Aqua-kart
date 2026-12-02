@@ -44,7 +44,7 @@ export default function OrderTable({
           {orders.map((order) => (
             <tr key={order.id} className="hover:bg-sky-50/50">
               <td className="max-w-36 px-3 py-3.5 font-medium break-all text-sky-800">
-                {order.id}
+                {order.orderNumber || order.id}
               </td>
               <td className="px-3 py-3.5">
                 <p>{order.buyer.name || "Unknown buyer"}</p>

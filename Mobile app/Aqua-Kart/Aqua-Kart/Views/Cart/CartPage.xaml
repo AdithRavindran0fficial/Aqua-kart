@@ -1,34 +1,127 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage
-    x:Class="Aqua_Kart.Views.Cart.CartPage"
-    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:controls="clr-namespace:Aqua_Kart.Controls"
-    xmlns:vm="clr-namespace:Aqua_Kart.ViewModels.Shared"
-    x:DataType="vm:CartViewModel"
-    Title="Cart"
-    Style="{StaticResource PageStyle}"
-    Shell.NavBarIsVisible="False">
+	x:Class="Aqua_Kart.Views.Cart.CartPage"
+	xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+	xmlns:controls="clr-namespace:Aqua_Kart.Controls"
+	xmlns:models="clr-namespace:Aqua_Kart.Models"
+	xmlns:vm="clr-namespace:Aqua_Kart.ViewModels.Shared"
+	x:DataType="vm:CartViewModel"
+	Title="Cart"
+	Style="{StaticResource PageStyle}"
+	Shell.NavBarIsVisible="False">
 
-    <Grid RowDefinitions="Auto,*">
-        <Border Style="{StaticResource HeaderBorder}" HeightRequest="120">
-            <Label Style="{StaticResource HeaderTitle}" Text="My cart" VerticalOptions="Center" Margin="0,0,0,12" SemanticProperties.HeadingLevel="Level1" />
-        </Border>
+	<Grid RowDefinitions="Auto,*,Auto">
+		<Border Style="{StaticResource HeaderBorder}" HeightRequest="120">
+			<Label Style="{StaticResource HeaderTitle}" Text="My cart" VerticalOptions="Center" Margin="0,0,0,12" SemanticProperties.HeadingLevel="Level1" />
+		</Border>
 
-        <ScrollView Grid.Row="1">
-            <VerticalStackLayout>
-                <!-- Visitors are asked to sign in -->
-                <controls:GuestPromptView
-                    Heading="Sign in to see your cart"
-                    IsVisible="{Binding IsGuest}"
-                    Message="Create an account or sign in to add products and place orders." />
+		<Grid Grid.Row="1">
+				<ActivityIndicator HorizontalOptions="Center" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" VerticalOptions="Start" Margin="0,8,0,0" ZIndex="2" />
+				<Label HorizontalOptions="Center" IsVisible="{Binding HasError}" Text="{Binding ErrorMessage}" TextColor="{StaticResource Danger}" VerticalOptions="End" Margin="16,0,16,8" ZIndex="2" />
+			<!-- Visitors are asked to sign in -->
+			<controls:GuestPromptView
+				Heading="Sign in to see your cart"
+				IsVisible="{Binding IsGuest}"
+				Message="Create an account or sign in to add products and place orders."
+				VerticalOptions="Start" />
 
-                <VerticalStackLayout IsVisible="{Binding IsSignedIn}" Padding="28,48" Spacing="12">
-                    <Label FontSize="56" HorizontalOptions="Center" Text="🛒" />
-                    <Label FontFamily="OpenSansSemibold" FontSize="20" HorizontalTextAlignment="Center" Text="Your cart is empty" />
-                    <Label Style="{StaticResource HintLabel}" HorizontalTextAlignment="Center" Text="The cart is the next feature we are building." />
-                </VerticalStackLayout>
-            </VerticalStackLayout>
-        </ScrollView>
-    </Grid>
+			<VerticalStackLayout IsVisible="{Binding IsEmpty}" Padding="28,48" Spacing="12" VerticalOptions="Start">
+				<Label FontSize="56" HorizontalOptions="Center" Text="🛒" />
+				<Label FontFamily="OpenSansSemibold" FontSize="20" HorizontalTextAlignment="Center" Text="Your cart is empty" />
+				<Label Style="{StaticResource HintLabel}" HorizontalTextAlignment="Center" Text="Add products from the home page to see them here." />
+			</VerticalStackLayout>
+
+			<CollectionView
+				IsVisible="{Binding HasItems}"
+				ItemsSource="{Binding Items}"
+				SelectionMode="None">
+				<CollectionView.ItemsLayout>
+					<LinearItemsLayout ItemSpacing="12" Orientation="Vertical" />
+				</CollectionView.ItemsLayout>
+				<CollectionView.Header>
+					<BoxView HeightRequest="4" Color="Transparent" />
+				</CollectionView.Header>
+				<CollectionView.Footer>
+					<Button
+						Command="{Binding ClearCommand}"
+						HorizontalOptions="Center"
+						Style="{StaticResource LinkButton}"
+						Text="Clear cart" />
+				</CollectionView.Footer>
+				<CollectionView.ItemTemplate>
+					<DataTemplate x:DataType="models:CartItem">
+						<Border Margin="16,0" Style="{StaticResource ProductCardBorder}" Padding="12">
+							<Grid ColumnDefinitions="64,*,Auto" ColumnSpacing="12" RowDefinitions="Auto,Auto">
+								<Border Grid.RowSpan="2" Background="{StaticResource PlaceholderGradient}" HeightRequest="64" StrokeShape="RoundRectangle 12" StrokeThickness="0" WidthRequest="64">
+									<Grid>
+										<Label FontSize="28" HorizontalOptions="Center" VerticalOptions="Center" Text="💧" IsVisible="{Binding HasNoImage}" />
+										<Image Aspect="AspectFill" IsVisible="{Binding HasImage}" Source="{Binding ImageUrl}" />
+									</Grid>
+								</Border>
+
+								<VerticalStackLayout Grid.Column="1" Spacing="2">
+									<Label FontFamily="OpenSansSemibold" Text="{Binding DisplayName}" />
+<Label FontSize="12" IsVisible="{Binding HasIssue}" Text="{Binding IssueText}" TextColor="{StaticResource Danger}" />
+									<Label Style="{StaticResource HintLabel}" Text="{Binding UnitPriceText}" />
+									<Label FontFamily="OpenSansSemibold" Text="{Binding LineTotalText}" />
+								</VerticalStackLayout>
+
+								<Button
+									Grid.Column="2"
+									BackgroundColor="Transparent"
+									Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CartViewModel}}, Path=RemoveCommand}"
+									CommandParameter="{Binding .}"
+									FontSize="18"
+									HorizontalOptions="End"
+									Padding="4"
+									SemanticProperties.Description="Remove from cart"
+									Text="🗑" />
+
+								<HorizontalStackLayout Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" HorizontalOptions="End" Spacing="12">
+									<Button
+										BackgroundColor="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray600}}"
+										Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CartViewModel}}, Path=DecreaseCommand}"
+										CommandParameter="{Binding .}"
+										CornerRadius="16"
+										HeightRequest="32"
+										MinimumHeightRequest="32"
+										MinimumWidthRequest="32"
+										Padding="0"
+										SemanticProperties.Description="Decrease quantity"
+										Text="−"
+										TextColor="{AppThemeBinding Light=Black, Dark=White}"
+										WidthRequest="32" />
+									<Label FontFamily="OpenSansSemibold" HorizontalTextAlignment="Center" MinimumWidthRequest="24" Text="{Binding Quantity}" VerticalOptions="Center" />
+									<Button
+										Background="{StaticResource CustomerGradient}"
+										Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CartViewModel}}, Path=IncreaseCommand}"
+										CommandParameter="{Binding .}"
+										CornerRadius="16"
+										HeightRequest="32"
+										MinimumHeightRequest="32"
+										MinimumWidthRequest="32"
+										Padding="0"
+										SemanticProperties.Description="Increase quantity"
+										Text="+"
+										TextColor="White"
+										WidthRequest="32" />
+								</HorizontalStackLayout>
+							</Grid>
+						</Border>
+					</DataTemplate>
+				</CollectionView.ItemTemplate>
+			</CollectionView>
+		</Grid>
+
+		<Border Grid.Row="2" IsVisible="{Binding HasItems}" Style="{StaticResource ProductCardBorder}" Padding="20,16">
+			<Grid ColumnDefinitions="*,Auto">
+				<VerticalStackLayout>
+					<Label Style="{StaticResource HintLabel}" Text="Total" />
+					<Label FontFamily="OpenSansSemibold" FontSize="22" Text="{Binding TotalText}" />
+				</VerticalStackLayout>
+				<Button Grid.Column="1" Command="{Binding CheckoutCommand}" IsEnabled="{Binding CanCheckout}" Style="{StaticResource GradientButton}" Text="Checkout" VerticalOptions="Center" />
+			</Grid>
+		</Border>
+	</Grid>
 </ContentPage>

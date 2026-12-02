@@ -1,6 +1,8 @@
 using Aqua_Kart.Models;
 using Aqua_Kart.Navigation;
+using Aqua_Kart.Services.Api;
 using Aqua_Kart.Services.Auth;
+using Aqua_Kart.Services.Cart;
 
 namespace Aqua_Kart.Services.Shopping;
 
@@ -8,11 +10,13 @@ public sealed class ShoppingGate : IShoppingGate
 {
     private readonly IAuthService _auth;
     private readonly INavigationService _navigation;
+    private readonly ICartService _cart;
 
-    public ShoppingGate(IAuthService auth, INavigationService navigation)
+    public ShoppingGate(IAuthService auth, INavigationService navigation, ICartService cart)
     {
         _auth = auth;
         _navigation = navigation;
+        _cart = cart;
     }
 
     public async Task AddToCartAsync(Product product)
@@ -37,10 +41,24 @@ public sealed class ShoppingGate : IShoppingGate
             return;
         }
 
-        // The cart is the next feature
-        await page.DisplayAlertAsync(
-            "Cart coming soon",
-            $"{product.Name} cannot be added yet. The cart is the next feature we are building.",
-            "OK");
+        if (!product.InStock)
+        {
+            await page.DisplayAlertAsync("Out of stock", $"{product.Name} is out of stock right now.", "OK");
+            return;
+        }
+
+        string message;
+
+        try
+        {
+            await _cart.AddAsync(product);
+            message = $"{product.Name} was added to your cart.";
+        }
+        catch (ApiException ex)
+        {
+            message = ex.Message;
+        }
+
+        await page.DisplayAlertAsync("Cart", message, "OK");
     }
 }

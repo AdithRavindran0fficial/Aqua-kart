@@ -1,6 +1,8 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { NextResponse } from "next/server";
 import { adminDb } from "@/lib/firebase-admin";
+import { cancelOrder } from "@/lib/order-cancel";
+import { notifyOrderEvent } from "@/lib/order-notifications";
 import {
   getNextOrderStatuses,
   getNextPaymentStatuses,
@@ -18,6 +20,14 @@ import {
 } from "@/lib/order-store";
 import { isValidId } from "@/lib/product-store";
 import { getAdminSession } from "@/lib/session";
+import { notifyUser } from "@/lib/user-notifications";
+
+// Push titles for payment changes ("pending" never sends a notification)
+const PAYMENT_TITLES: { [status: string]: string } = {
+  paid: "Payment received",
+  failed: "Payment failed",
+  refunded: "Payment refunded",
+};
 
 // The [id] folder name becomes params.id
 interface RouteContext {
@@ -127,6 +137,44 @@ export async function PATCH(request: Request, { params }: RouteContext) {
 
     const orderRef = adminDb.collection(ORDER_COLLECTION).doc(id);
 
+    // Cancelling also gives the stock back, so it has its own shared code
+    if (orderStatus === "cancelled") {
+      if (paymentStatus) {
+        return errorResponse(
+          "Cancel the order first, then change the payment status.",
+          400,
+        );
+      }
+
+      const cancelled = await cancelOrder(
+        id,
+        { role: "admin", uid: session.uid },
+        "",
+      );
+
+      if (!cancelled.ok) {
+        return errorResponse(cancelled.error, cancelled.status);
+      }
+
+      const after = (await orderRef.get()).data() ?? {};
+      const profiles = await getBuyerProfiles([String(after.userId ?? "")]);
+
+      await notifyOrderEvent(
+        "cancelled",
+        {
+          orderId: id,
+          orderNumber: cancelled.orderNumber,
+          userId: cancelled.userId,
+          buyerRole: String(after.buyerRole ?? ""),
+        },
+        id,
+      );
+
+      return NextResponse.json(
+        toOrder(id, after, profiles.get(String(after.userId))),
+      );
+    }
+
     // A transaction checks the current statuses, saves the new ones and records
     // the history in one step
     const result = await adminDb.runTransaction(async (transaction) => {
@@ -197,6 +245,34 @@ export async function PATCH(request: Request, { params }: RouteContext) {
 
     const data = result.data as Record<string, unknown>;
     const profiles = await getBuyerProfiles([String(data.userId ?? "")]);
+
+    // Tell the buyer about the change. These helpers never throw, so a push
+    // problem cannot make a saved change look like it failed.
+    const orderNumber = String(data.orderNumber ?? "") || id;
+
+    // "cancelled" is handled above, and "pending" can never be a new status
+    if (orderStatus && orderStatus !== "pending") {
+      await notifyOrderEvent(
+        orderStatus,
+        {
+          orderId: id,
+          orderNumber,
+          userId: String(data.userId ?? ""),
+          buyerRole: String(data.buyerRole ?? ""),
+        },
+        id,
+      );
+    }
+    if (paymentStatus && paymentStatus !== "pending") {
+      await notifyUser(
+        String(data.userId ?? ""),
+        PAYMENT_TITLES[paymentStatus],
+        `The payment for order ${orderNumber} is now ${paymentStatus}.`,
+        // Time in the key: a payment can fail, then be paid, so one key is not enough
+        `order-pay-${paymentStatus}-${id}-${Date.now()}`,
+        id,
+      );
+    }
 
     return NextResponse.json(
       toOrder(id, data, profiles.get(String(data.userId))),

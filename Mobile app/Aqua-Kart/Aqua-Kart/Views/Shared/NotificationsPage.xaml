@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="Aqua_Kart.Views.Shared.NotificationsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:models="clr-namespace:Aqua_Kart.Models"
+    xmlns:vm="clr-namespace:Aqua_Kart.ViewModels.Shared"
+    x:DataType="vm:NotificationsViewModel"
+    Title="Notifications"
+    Style="{StaticResource PageStyle}">
+
+    <Grid RowDefinitions="Auto,Auto,*">
+        <Label Margin="16,12,16,0" IsVisible="{Binding HasError}" Text="{Binding ErrorMessage}" TextColor="{StaticResource Danger}" />
+        <Button Grid.Row="1" Command="{Binding MarkAllReadCommand}" HorizontalOptions="End" Style="{StaticResource LinkButton}" Text="Mark all as read" />
+
+        <RefreshView Grid.Row="2" Command="{Binding RefreshCommand}" IsRefreshing="{Binding IsBusy}">
+            <Grid>
+                <Label HorizontalOptions="Center" IsVisible="{Binding IsEmpty}" Style="{StaticResource HintLabel}" Text="No notifications yet" VerticalOptions="Center" />
+                <CollectionView ItemsSource="{Binding Items}" SelectionMode="None">
+                    <CollectionView.ItemsLayout>
+                        <LinearItemsLayout ItemSpacing="10" Orientation="Vertical" />
+                    </CollectionView.ItemsLayout>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:AppNotification">
+                            <Border Margin="16,0" Padding="14" Style="{StaticResource ProductCardBorder}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:NotificationsViewModel}}, Path=OpenCommand}" CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+                                <VerticalStackLayout Spacing="4">
+                                    <Label FontFamily="OpenSansSemibold" Text="{Binding Title}" />
+                                    <Label Text="{Binding Body}" />
+                                    <Label FontSize="12" Style="{StaticResource HintLabel}" Text="{Binding DateText}" />
+                                    <Label FontSize="12" IsVisible="{Binding IsUnread}" Text="New" TextColor="{StaticResource Danger}" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </Grid>
+        </RefreshView>
+    </Grid>
+</ContentPage>

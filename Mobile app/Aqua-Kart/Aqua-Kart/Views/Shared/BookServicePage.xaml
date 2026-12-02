@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="Aqua_Kart.Views.Shared.BookServicePage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:Aqua_Kart.Controls"
+    xmlns:vm="clr-namespace:Aqua_Kart.ViewModels.Shared"
+    x:DataType="vm:BookServiceViewModel"
+    Title="Book a service"
+    Style="{StaticResource PageStyle}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="12">
+            <Label FontFamily="OpenSansSemibold" FontSize="18" Text="What do you need?" />
+            <Border Style="{StaticResource FieldBox}">
+                <Picker ItemsSource="{Binding TypeNames}" SelectedIndex="{Binding TypeIndex}" Title="Service type" />
+            </Border>
+            <Border Style="{StaticResource FieldBox}"><controls:FieldEntry Placeholder="Product, for example RO purifier (optional)" Text="{Binding ProductName}" /></Border>
+            <Border Style="{StaticResource FieldBox}">
+                <Editor AutoSize="TextChanges" HeightRequest="100" MaxLength="1000" Placeholder="Describe the problem or request" Text="{Binding Description}" />
+            </Border>
+
+            <Label FontFamily="OpenSansSemibold" FontSize="18" Text="Preferred date" />
+            <Border Style="{StaticResource FieldBox}">
+                <DatePicker Date="{Binding PreferredDate}" MinimumDate="{Binding MinimumDate}" />
+            </Border>
+
+            <Label FontFamily="OpenSansSemibold" FontSize="18" Text="Service address" />
+            <Border Style="{StaticResource FieldBox}"><controls:FieldEntry Placeholder="Street address" Text="{Binding Address}" /></Border>
+            <Border Style="{StaticResource FieldBox}"><controls:FieldEntry Placeholder="City" Text="{Binding City}" /></Border>
+            <Border Style="{StaticResource FieldBox}"><controls:FieldEntry Placeholder="State" Text="{Binding State}" /></Border>
+            <Border Style="{StaticResource FieldBox}"><controls:FieldEntry Placeholder="Postal code" Text="{Binding PostalCode}" /></Border>
+
+            <Label IsVisible="{Binding HasError}" Text="{Binding ErrorMessage}" TextColor="{StaticResource Danger}" />
+            <Button Command="{Binding BookCommand}" IsEnabled="{Binding IsNotBusy}" Style="{StaticResource GradientButton}" Text="Book service" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

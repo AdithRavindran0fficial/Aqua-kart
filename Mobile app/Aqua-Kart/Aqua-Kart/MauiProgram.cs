@@ -3,8 +3,11 @@ using Aqua_Kart.Navigation;
 using Aqua_Kart.Services.Account;
 using Aqua_Kart.Services.Api;
 using Aqua_Kart.Services.Auth;
+using Aqua_Kart.Services.Cart;
 using Aqua_Kart.Services.Catalog;
 using Aqua_Kart.Services.Notifications;
+using Aqua_Kart.Services.Orders;
+using Aqua_Kart.Services.ServiceBookings;
 using Aqua_Kart.Services.Shopping;
 using Aqua_Kart.ViewModels.Catalog;
 using Aqua_Kart.ViewModels.Home;
@@ -116,10 +119,25 @@ namespace Aqua_Kart
             services.AddTransient<ProfilePage>();
             services.AddTransient<ProfileViewModel>();
             services.AddTransient<IShoppingGate, ShoppingGate>();
+            services.AddTransient<ICartService, CartService>();
             services.AddTransient<ProductListPage>();
             services.AddTransient<ProductListViewModel>();
 
             // Account
+            services.AddTransient<IAccountRole, AccountRole>();
+            services.AddTransient<IOrderService, OrderService>();
+            services.AddTransient<IInboxService, InboxService>();
+            services.AddTransient<OrdersPage>();
+            services.AddTransient<OrdersViewModel>();
+            services.AddTransient<IServiceBookingService, ServiceBookingService>();
+            services.AddTransient<ServiceBookingsPage>();
+            services.AddTransient<ServiceBookingsViewModel>();
+            services.AddTransient<BookServicePage>();
+            services.AddTransient<BookServiceViewModel>();
+            services.AddTransient<NotificationsPage>();
+            services.AddTransient<NotificationsViewModel>();
+            services.AddTransient<CheckoutPage>();
+            services.AddTransient<CheckoutViewModel>();
             services.AddTransient<IAccountService, AccountService>();
 
             // Products and categories

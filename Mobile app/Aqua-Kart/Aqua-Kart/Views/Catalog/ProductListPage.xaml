@@ -62,17 +62,18 @@
                 </CollectionView.ItemsLayout>
 
                 <CollectionView.Header>
-                    <Border Style="{StaticResource MessageBox}" BackgroundColor="{AppThemeBinding Light=#FEF2F2, Dark=#3B1518}" IsVisible="{Binding HasError}" Margin="0,0,0,12">
-                        <Label FontSize="13" Text="{Binding ErrorMessage}" TextColor="{AppThemeBinding Light=#B91C1C, Dark=#FCA5A5}" />
-                    </Border>
-                </CollectionView.Header>
+                    <VerticalStackLayout>
+                        <Border Style="{StaticResource MessageBox}" BackgroundColor="{AppThemeBinding Light=#FEF2F2, Dark=#3B1518}" IsVisible="{Binding HasError}" Margin="0,0,0,12">
+                            <Label FontSize="13" Text="{Binding ErrorMessage}" TextColor="{AppThemeBinding Light=#B91C1C, Dark=#FCA5A5}" />
+                        </Border>
 
-                <CollectionView.EmptyView>
-                    <VerticalStackLayout Padding="24" Spacing="12">
-                        <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="#0891B2" />
-                        <Label Style="{StaticResource HintLabel}" HorizontalTextAlignment="Center" Text="{Binding EmptyMessage}" />
+                        <!-- In the header, not EmptyView: EmptyView breaks the 2-column layout on Android -->
+                        <VerticalStackLayout IsVisible="{Binding ShowEmptyState}" Padding="0,8,0,24" Spacing="12">
+                            <ActivityIndicator HeightRequest="32" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="#0891B2" />
+                            <Label Style="{StaticResource HintLabel}" HorizontalTextAlignment="Center" Text="{Binding EmptyMessage}" />
+                        </VerticalStackLayout>
                     </VerticalStackLayout>
-                </CollectionView.EmptyView>
+                </CollectionView.Header>
 
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="models:Product">

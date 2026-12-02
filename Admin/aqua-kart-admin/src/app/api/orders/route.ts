@@ -26,7 +26,7 @@ function isDate(text: string) {
 }
 
 // Get orders, without their items (admin only). Optional filters:
-//   orderStatus, paymentStatus, buyerRole, search (order ID, name or email),
+//   orderStatus, paymentStatus, buyerRole, search (order number, ID, name or email),
 //   dateFrom and dateTo (YYYY-MM-DD, both included, in UTC)
 export async function GET(request: Request) {
   const session = await getAdminSession();
@@ -86,8 +86,8 @@ export async function GET(request: Request) {
           (buyerRole === null || order.buyerRole === buyerRole) &&
           (dateFrom === null || day >= dateFrom) &&
           (dateTo === null || (day !== "" && day <= dateTo)) &&
-          [order.id, order.buyer.name, order.buyer.email].some((text) =>
-            text.toLowerCase().includes(search),
+          [order.id, order.orderNumber, order.buyer.name, order.buyer.email].some(
+            (text) => text.toLowerCase().includes(search),
           )
         );
       })

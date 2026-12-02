@@ -39,12 +39,24 @@ public sealed partial class ProfileViewModel : BaseViewModel
     [ObservableProperty]
     private bool _isDealer;
 
-    public ProfileViewModel(IAuthService auth, IAccountService account, IAppFlow flow)
+    public ProfileViewModel(IAuthService auth, IAccountService account, IAppFlow flow, INavigationService navigation)
     {
         _auth = auth;
         _account = account;
         _flow = flow;
+        _navigation = navigation;
     }
+
+    private readonly INavigationService _navigation;
+
+    [RelayCommand]
+    private Task OpenOrdersAsync() => _navigation.GoToAsync(Routes.Orders);
+
+    [RelayCommand]
+    private Task OpenServiceBookingsAsync() => _navigation.GoToAsync(Routes.ServiceBookings);
+
+    [RelayCommand]
+    private Task OpenNotificationsAsync() => _navigation.GoToAsync(Routes.Notifications);
 
     public bool IsGuest => !IsSignedIn;
 

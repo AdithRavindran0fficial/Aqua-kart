@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="Aqua_Kart.Views.Shared.AlertDialogPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    BackgroundColor="#99000000"
+    Shell.NavBarIsVisible="False">
+
+    <Grid Padding="28" VerticalOptions="Fill">
+        <Grid.GestureRecognizers>
+            <TapGestureRecognizer Tapped="OnBackdropTapped" />
+        </Grid.GestureRecognizers>
+
+        <Border
+            x:Name="Card"
+            BackgroundColor="{AppThemeBinding Light={StaticResource CardBackground}, Dark={StaticResource Gray900}}"
+            HorizontalOptions="Fill"
+            MaximumWidthRequest="420"
+            Opacity="0"
+            Padding="24,28,24,20"
+            Scale="0.9"
+            Stroke="Transparent"
+            StrokeShape="RoundRectangle 28"
+            VerticalOptions="Center">
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnCardTapped" />
+            </Border.GestureRecognizers>
+            <Border.Shadow>
+                <Shadow Brush="Black" Offset="0,8" Opacity="0.25" Radius="24" />
+            </Border.Shadow>
+
+            <VerticalStackLayout Spacing="14">
+                <Border
+                    x:Name="IconBadge"
+                    HeightRequest="68"
+                    HorizontalOptions="Center"
+                    Stroke="Transparent"
+                    StrokeShape="RoundRectangle 34"
+                    WidthRequest="68">
+                    <Label
+                        x:Name="IconLabel"
+                        FontSize="32"
+                        HorizontalOptions="Center"
+                        TextColor="White"
+                        VerticalOptions="Center" />
+                </Border>
+
+                <Label
+                    x:Name="TitleLabel"
+                    FontFamily="OpenSansSemibold"
+                    FontSize="20"
+                    HorizontalTextAlignment="Center"
+                    SemanticProperties.HeadingLevel="Level1" />
+
+                <Label
+                    x:Name="MessageLabel"
+                    FontSize="15"
+                    HorizontalTextAlignment="Center"
+                    Opacity="0.8" />
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,8,0,0">
+                    <Button
+                        x:Name="CancelButton"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource Gray100}, Dark={StaticResource Gray600}}"
+                        Clicked="OnCancelClicked"
+                        CornerRadius="16"
+                        HeightRequest="48"
+                        TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+                    <Button
+                        x:Name="AcceptButton"
+                        Grid.Column="1"
+                        Clicked="OnAcceptClicked"
+                        CornerRadius="16"
+                        HeightRequest="48"
+                        TextColor="White" />
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentPage>

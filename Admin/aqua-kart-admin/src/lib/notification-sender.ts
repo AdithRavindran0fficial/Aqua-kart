@@ -35,6 +35,8 @@ const REJECTED = "The push service rejected the message.";
 interface Content {
   title: string;
   body: string;
+  // Set for notifications about an order
+  orderId?: string;
 }
 
 interface DeviceToken {
@@ -133,6 +135,7 @@ async function prepareRecipient(
       userId,
       title: content.title,
       body: content.body,
+      ...(content.orderId ? { orderId: content.orderId } : {}),
       deliveryStatus: "pending",
       isRead: false,
       createdAt: Timestamp.now(),
@@ -276,7 +279,10 @@ export async function sendToRecipients(
       recipient.tokens.map(({ token }) => ({
         token,
         notification: { title: content.title, body: content.body },
-        data: { notificationId: recipient.notificationRef.id },
+        data: {
+          notificationId: recipient.notificationRef.id,
+          ...(content.orderId ? { orderId: content.orderId } : {}),
+        },
       })),
     );
     const results = await sendMessages(messages);

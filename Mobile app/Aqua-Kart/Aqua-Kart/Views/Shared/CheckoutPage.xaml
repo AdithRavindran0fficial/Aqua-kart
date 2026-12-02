@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="Aqua_Kart.Views.Shared.CheckoutPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:Aqua_Kart.Controls"
+    xmlns:vm="clr-namespace:Aqua_Kart.ViewModels.Shared"
+    x:DataType="vm:CheckoutViewModel"
+    Title="Checkout"
+    Style="{StaticResource PageStyle}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="12">
+            <Label FontFamily="OpenSansSemibold" FontSize="18" Text="Delivery address" />
+            <Border Style="{StaticResource FieldBox}"><controls:FieldEntry Placeholder="Street address" Text="{Binding Address}" /></Border>
+            <Border Style="{StaticResource FieldBox}"><controls:FieldEntry Placeholder="City" Text="{Binding City}" /></Border>
+            <Border Style="{StaticResource FieldBox}"><controls:FieldEntry Placeholder="State" Text="{Binding State}" /></Border>
+            <Border Style="{StaticResource FieldBox}"><controls:FieldEntry Placeholder="Postal code" Text="{Binding PostalCode}" /></Border>
+            <Label Style="{StaticResource HintLabel}" Text="Payment: cash on delivery" />
+            <Label IsVisible="{Binding HasError}" Text="{Binding ErrorMessage}" TextColor="{StaticResource Danger}" />
+            <Button Command="{Binding PlaceOrderCommand}" IsEnabled="{Binding IsNotBusy}" Style="{StaticResource GradientButton}" Text="Place order" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

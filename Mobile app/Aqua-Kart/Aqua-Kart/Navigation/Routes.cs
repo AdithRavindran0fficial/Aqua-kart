@@ -23,6 +23,11 @@ public static class Routes
     public const string Shop = "shop";
     public const string Cart = "cart";
     public const string Profile = "profile";
+    public const string Orders = "orders";
+    public const string Notifications = "notifications";
+    public const string Checkout = "checkout";
+    public const string ServiceBookings = "service-bookings";
+    public const string BookService = "book-service";
 
     /// <summary>Navigation parameter that carries a UserProfile.</summary>
     public const string ProfileParameter = "profile";

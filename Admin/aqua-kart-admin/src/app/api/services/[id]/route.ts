@@ -22,9 +22,22 @@ import {
   toBookingStatusChange,
 } from "@/lib/service-store";
 import { getAdminSession } from "@/lib/session";
+import { notifyUser } from "@/lib/user-notifications";
 import type { Technician } from "@/types/service";
 
 const ALLOWED_FIELDS = ["status", "assignedTechnician", "adminNotes"];
+
+// Push title and message for each new booking status ("pending" never sends one)
+const STATUS_TEXT: { [status: string]: [string, string] } = {
+  confirmed: ["Service confirmed", "Your service booking was confirmed."],
+  assigned: [
+    "Technician assigned",
+    "A technician was assigned to your service booking.",
+  ],
+  in_progress: ["Service started", "Your service is in progress."],
+  completed: ["Service completed", "Your service booking was completed."],
+  cancelled: ["Service cancelled", "Your service booking was cancelled."],
+};
 
 // The [id] folder name becomes params.id
 interface RouteContext {
@@ -272,19 +285,28 @@ export async function PATCH(request: Request, { params }: RouteContext) {
       }
 
       // Removed fields become empty in toBooking()
-      return { data: { ...data, ...changes } };
+      return { data: { ...data, ...changes }, previousStatus: current.status };
     });
 
     if ("error" in result) {
       return errorResponse(result.error as string, result.status as number);
     }
 
-    return NextResponse.json(
-      await toBookingWithDetails(
-        id,
-        result.data as FirebaseFirestore.DocumentData,
-      ),
-    );
+    const saved = result.data as FirebaseFirestore.DocumentData;
+
+    // Tell the customer when the status changed (not for notes-only edits)
+    const statusText = STATUS_TEXT[String(saved.status)];
+
+    if (statusText && saved.status !== result.previousStatus) {
+      await notifyUser(
+        String(saved.userId ?? ""),
+        statusText[0],
+        statusText[1],
+        `service-${saved.status}-${id}-${Date.now()}`,
+      );
+    }
+
+    return NextResponse.json(await toBookingWithDetails(id, saved));
   } catch (error) {
     console.error("Could not update the booking:", error);
     return errorResponse("Failed to update the booking.", 500);

@@ -12,9 +12,9 @@ public partial class CartPage : ContentPage
         BindingContext = _viewModel = viewModel;
     }
 
-    protected override void OnAppearing()
+    protected override async void OnAppearing()
     {
         base.OnAppearing();
-        _viewModel.Refresh();
+        await _viewModel.RefreshAsync();
     }
 }

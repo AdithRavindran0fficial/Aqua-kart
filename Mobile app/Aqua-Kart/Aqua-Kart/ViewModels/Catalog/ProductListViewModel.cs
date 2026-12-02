@@ -25,6 +25,10 @@ public sealed partial class ProductListViewModel : BaseViewModel, IQueryAttribut
     [ObservableProperty]
     private string _emptyMessage = "Loading products...";
 
+    // True while no product is shown (loading, failed or no match)
+    [ObservableProperty]
+    private bool _showEmptyState = true;
+
     public ProductListViewModel(ICatalogService catalog) => _catalog = catalog;
 
     public ObservableCollection<CategoryFilter> Categories { get; } = [];
@@ -114,6 +118,7 @@ public sealed partial class ProductListViewModel : BaseViewModel, IQueryAttribut
         foreach (var product in matches)
             Products.Add(product);
 
+        ShowEmptyState = Products.Count == 0;
         EmptyMessage = _allProducts.Count == 0 ? "No products yet." : "No products match your search.";
     }
 }

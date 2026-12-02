@@ -58,6 +58,7 @@ export function toOrder(
 
   return {
     id,
+    orderNumber: toText(data.orderNumber),
     userId: toText(data.userId),
     // The role comes from the order, not from the profile
     buyerRole:
@@ -87,6 +88,19 @@ export function toOrder(
     paymentReference: toText(data.paymentReference),
     totalAmount:
       typeof data.totalAmount === "number" ? data.totalAmount : null,
+    cancellation:
+      data.orderStatus === "cancelled"
+        ? {
+            cancelledAt: toIsoString(data.cancelledAt),
+            cancelledBy:
+              data.cancelledByRole === "customer" ||
+              data.cancelledByRole === "dealer" ||
+              data.cancelledByRole === "admin"
+                ? data.cancelledByRole
+                : "unknown",
+            reason: toText(data.cancelReason),
+          }
+        : null,
     createdAt: toIsoString(data.createdAt),
     updatedAt: toIsoString(data.updatedAt),
   };
@@ -100,6 +114,7 @@ export function toOrderItem(id: string, data: DocumentData): OrderItem {
     id,
     productId: toText(data.productId),
     productName: toText(data.productName),
+    productImage: toText(data.productImage),
     quantity,
     unitPrice,
     // The saved line total is kept. It is calculated only if it is missing.

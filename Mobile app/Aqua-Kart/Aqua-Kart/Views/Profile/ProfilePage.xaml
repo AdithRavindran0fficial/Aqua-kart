@@ -62,6 +62,9 @@
                         <Label FontSize="13" Text="{Binding ErrorMessage}" TextColor="{AppThemeBinding Light=#B91C1C, Dark=#FCA5A5}" />
                     </Border>
 
+                    <Button Style="{StaticResource GradientButton}" Command="{Binding OpenOrdersCommand}" Text="My orders" />
+                    <Button Style="{StaticResource GradientButton}" Command="{Binding OpenServiceBookingsCommand}" Text="Service bookings" />
+                    <Button Style="{StaticResource GradientButton}" Command="{Binding OpenNotificationsCommand}" Text="Notifications" />
                     <Button Style="{StaticResource GradientButton}" Command="{Binding SignOutCommand}" IsEnabled="{Binding IsNotBusy}" Text="Sign out" />
                 </VerticalStackLayout>
             </VerticalStackLayout>

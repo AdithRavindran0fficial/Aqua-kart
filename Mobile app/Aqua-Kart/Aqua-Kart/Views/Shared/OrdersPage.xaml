@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="Aqua_Kart.Views.Shared.OrdersPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:models="clr-namespace:Aqua_Kart.Models"
+    xmlns:vm="clr-namespace:Aqua_Kart.ViewModels.Shared"
+    x:DataType="vm:OrdersViewModel"
+    Title="My orders"
+    Style="{StaticResource PageStyle}">
+
+    <Grid RowDefinitions="Auto,*">
+        <Label Margin="16,12,16,0" IsVisible="{Binding HasError}" Text="{Binding ErrorMessage}" TextColor="{StaticResource Danger}" />
+
+        <RefreshView Grid.Row="1" Command="{Binding RefreshCommand}" IsRefreshing="{Binding IsBusy}">
+            <Grid>
+                <Label HorizontalOptions="Center" IsVisible="{Binding IsEmpty}" Style="{StaticResource HintLabel}" Text="You have no orders yet" VerticalOptions="Center" />
+                <CollectionView ItemsSource="{Binding Items}" SelectionMode="None">
+                    <CollectionView.ItemsLayout>
+                        <LinearItemsLayout ItemSpacing="10" Orientation="Vertical" />
+                    </CollectionView.ItemsLayout>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:OrderSummary">
+                            <Border Margin="16,0" Padding="14" Style="{StaticResource ProductCardBorder}">
+                                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="4">
+                                    <Label FontFamily="OpenSansSemibold" Text="{Binding Heading}" />
+                                    <Label Grid.Column="1" FontFamily="OpenSansSemibold" Text="{Binding StatusText}" TextColor="{StaticResource Primary}" />
+                                    <Label Grid.Row="1" Style="{StaticResource HintLabel}" Text="{Binding DateText}" />
+                                    <Label Grid.Row="1" Grid.Column="1" Text="{Binding TotalText}" />
+                                    <Button Grid.Row="2" Grid.ColumnSpan="2" Command="{Binding Source={RelativeSource AncestorType={x:Type vm:OrdersViewModel}}, Path=CancelCommand}" CommandParameter="{Binding .}" HorizontalOptions="End" IsVisible="{Binding CanCancel}" Style="{StaticResource LinkButton}" Text="Cancel order" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </Grid>
+        </RefreshView>
+    </Grid>
+</ContentPage>

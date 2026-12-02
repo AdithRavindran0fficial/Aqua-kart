@@ -26,9 +26,19 @@ export interface Buyer {
   profileFound: boolean;
 }
 
+// Saved when an order is cancelled
+export interface Cancellation {
+  cancelledAt: string;
+  // The role of whoever cancelled it
+  cancelledBy: "customer" | "dealer" | "admin" | "unknown";
+  reason: string;
+}
+
 // An order as returned by the admin API. Dates are ISO text, or empty.
 export interface Order {
   id: string;
+  // Empty for orders created before order numbers existed
+  orderNumber: string;
   userId: string;
   buyerRole: "customer" | "dealer" | "unknown";
   buyer: Buyer;
@@ -40,6 +50,8 @@ export interface Order {
   paymentReference: string;
   // null if the order has no saved total
   totalAmount: number | null;
+  // null if the order was not cancelled
+  cancellation: Cancellation | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -50,6 +62,7 @@ export interface OrderItem {
   id: string;
   productId: string;
   productName: string;
+  productImage: string;
   quantity: number;
   unitPrice: number;
   lineTotal: number;

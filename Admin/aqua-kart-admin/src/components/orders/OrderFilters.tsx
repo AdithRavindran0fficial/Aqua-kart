@@ -41,8 +41,8 @@ export default function OrderFilters({
     <div className="space-y-3">
       <input
         type="search"
-        aria-label="Search orders by order ID, name or email"
-        placeholder="Search by order ID, name or email"
+        aria-label="Search orders by order number, name or email"
+                  placeholder="Search by order number, name or email"
         value={values.search}
         onChange={(event) => setValue("search", event.target.value)}
         className={inputClass}

@@ -46,6 +46,9 @@ export default function OrderDetailsModal({
       <div className="space-y-5 text-sm">
         <section>
           <h3 className="mb-1 font-semibold">Order information</h3>
+          {current.orderNumber && (
+            <p className="font-semibold">Order number: {current.orderNumber}</p>
+          )}
           <p className="break-all">Order ID: {current.id}</p>
           <p className="text-slate-600">
             Ordered on {formatDate(current.createdAt)}
@@ -70,6 +73,15 @@ export default function OrderDetailsModal({
               />
             </p>
           </div>
+          {current.cancellation && (
+            <p className="mt-2 text-red-700">
+              Cancelled by {current.cancellation.cancelledBy}
+              {current.cancellation.cancelledAt &&
+                ` on ${formatDate(current.cancellation.cancelledAt)}`}
+              {current.cancellation.reason &&
+                `: ${current.cancellation.reason}`}
+            </p>
+          )}
         </section>
 
         <div className="grid gap-4 sm:grid-cols-2">

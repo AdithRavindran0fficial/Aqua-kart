@@ -127,15 +127,16 @@
                         </VerticalStackLayout>
 
                         <Label Style="{StaticResource SectionTitle}" Text="All products" />
+
+                        <!-- Loading / empty message. It lives in the header instead of EmptyView,
+                             because EmptyView combined with a header and a 2-column grid breaks
+                             the layout on Android while the list is still empty. -->
+                        <VerticalStackLayout IsVisible="{Binding ShowEmptyState}" Padding="0,8,0,24" Spacing="12">
+                            <ActivityIndicator HeightRequest="32" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="#0891B2" />
+                            <Label Style="{StaticResource HintLabel}" HorizontalTextAlignment="Center" Text="{Binding EmptyMessage}" />
+                        </VerticalStackLayout>
                     </VerticalStackLayout>
                 </CollectionView.Header>
-
-                <CollectionView.EmptyView>
-                    <VerticalStackLayout Padding="24" Spacing="12">
-                        <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="#0891B2" />
-                        <Label Style="{StaticResource HintLabel}" HorizontalTextAlignment="Center" Text="{Binding EmptyMessage}" />
-                    </VerticalStackLayout>
-                </CollectionView.EmptyView>
 
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="models:Product">

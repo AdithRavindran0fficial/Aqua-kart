@@ -32,6 +32,10 @@ public sealed partial class ShopHomeViewModel : BaseViewModel
     [ObservableProperty]
     private string _emptyMessage = "Loading products...";
 
+    // True until at least one product is shown
+    [ObservableProperty]
+    private bool _showEmptyState = true;
+
     [ObservableProperty]
     private string _featuredTitle = "Featured";
 
@@ -130,6 +134,7 @@ public sealed partial class ShopHomeViewModel : BaseViewModel
             Featured.Add(product);
 
         HasFeatured = Featured.Count > 0;
+        ShowEmptyState = Products.Count == 0;
         EmptyMessage = "No products yet.";
     }
 }

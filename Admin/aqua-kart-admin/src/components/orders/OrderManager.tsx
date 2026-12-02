@@ -63,8 +63,8 @@ export default function OrderManager() {
     const day = toLocalDay(order.createdAt);
 
     return (
-      [order.id, order.buyer.name, order.buyer.email].some((text) =>
-        text.toLowerCase().includes(searchText),
+      [order.id, order.orderNumber, order.buyer.name, order.buyer.email].some(
+                (text) => text.toLowerCase().includes(searchText),
       ) &&
       (filters.orderStatus === "" ||
         order.orderStatus === filters.orderStatus) &&

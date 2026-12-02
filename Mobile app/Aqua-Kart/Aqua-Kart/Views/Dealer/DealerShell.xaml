@@ -4,6 +4,7 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:catalog="clr-namespace:Aqua_Kart.Views.Catalog"
+    xmlns:cart="clr-namespace:Aqua_Kart.Views.Cart"
     xmlns:home="clr-namespace:Aqua_Kart.Views.Home"
     xmlns:profile="clr-namespace:Aqua_Kart.Views.Profile"
     Shell.BackgroundColor="{StaticResource DealerPrimary}"
@@ -13,6 +14,7 @@
     <TabBar>
         <ShellContent Title="Home" Icon="tab_home" ContentTemplate="{DataTemplate home:ShopHomePage}" Route="home" />
         <ShellContent Title="Shop" Icon="tab_shop" ContentTemplate="{DataTemplate catalog:ProductListPage}" Route="shop" />
+        <ShellContent Title="Cart" Icon="tab_cart" ContentTemplate="{DataTemplate cart:CartPage}" Route="cart" />
         <ShellContent Title="Profile" Icon="tab_profile" ContentTemplate="{DataTemplate profile:ProfilePage}" Route="profile" />
     </TabBar>
 </Shell>

@@ -18,6 +18,13 @@ public sealed class ApiClient : IApiClient
     public Task<TResponse?> PostAsync<TRequest, TResponse>(string path, TRequest body, CancellationToken cancellationToken = default)
         => SendAsync<TResponse>(CreateRequest(HttpMethod.Post, path, body), cancellationToken);
 
+    public Task<TResponse?> PostWithKeyAsync<TRequest, TResponse>(string path, TRequest body, string idempotencyKey, CancellationToken cancellationToken = default)
+    {
+        var request = CreateRequest(HttpMethod.Post, path, body);
+        request.Headers.Add("Idempotency-Key", idempotencyKey);
+        return SendAsync<TResponse>(request, cancellationToken);
+    }
+
     public async Task PostAsync<TRequest>(string path, TRequest body, CancellationToken cancellationToken = default)
         => await SendAsync<object>(CreateRequest(HttpMethod.Post, path, body), cancellationToken).ConfigureAwait(false);
 

@@ -5,9 +5,29 @@ import { DEALER_ROLE, toDealer } from "@/lib/dealer-store";
 import { adminDb } from "@/lib/firebase-admin";
 import { isValidId } from "@/lib/product-store";
 import { getAdminSession } from "@/lib/session";
+import { notifyUser } from "@/lib/user-notifications";
 import type { DealerAction } from "@/types/dealer";
 
 const ACTIONS: DealerAction[] = ["approve", "reject", "block", "unblock"];
+
+// The push title and message for each action
+const DEALER_TEXT: { [action in DealerAction]: (reason: string) => [string, string] } = {
+  approve: () => [
+    "Dealer account approved",
+    "Your dealer account was approved. You can now see wholesale prices.",
+  ],
+  reject: (reason) => [
+    "Dealer account rejected",
+    reason
+      ? `Your dealer request was rejected: ${reason}`
+      : "Your dealer request was rejected.",
+  ],
+  block: () => [
+    "Account blocked",
+    "Your account was blocked. Please contact support.",
+  ],
+  unblock: () => ["Account unblocked", "Your account is active again."],
+};
 const REASON_LIMIT = 500;
 
 // The [id] folder name becomes params.id (the dealer's Firebase UID)
@@ -153,6 +173,17 @@ export async function PATCH(request: Request, { params }: RouteContext) {
     if ("error" in result) {
       return errorResponse(result.error as string, result.status as number);
     }
+
+    // Tell the dealer what happened. This never throws.
+    const [title, message] = DEALER_TEXT[action](reason.trim());
+
+    await notifyUser(
+      id,
+      title,
+      message,
+      // Time in the key: a dealer can be blocked and unblocked many times
+      `dealer-${action}-${id}-${Date.now()}`,
+    );
 
     return NextResponse.json(result.dealer);
   } catch (error) {
