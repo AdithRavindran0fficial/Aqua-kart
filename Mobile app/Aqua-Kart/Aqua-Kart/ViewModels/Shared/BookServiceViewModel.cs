@@ -59,7 +59,8 @@ public sealed partial class BookServiceViewModel : BaseViewModel
 
         Reset();
         await _dialogs.ShowAsync("Service booked", "We received your request. You will be notified when it is confirmed.", DialogKind.Success);
-        await _navigation.GoToAsync(Routes.ServiceBookings);
+        // The form is opened from the bookings list. Going back shows it again, and it reloads itself.
+        await _navigation.GoBackAsync();
     }
 
     // So the next visit to the form starts empty

@@ -2,7 +2,14 @@ import Icon from "@/components/dashboard/Icon";
 import StatusBadge from "@/components/dashboard/StatusBadge";
 import { formatServiceDate } from "@/components/services/format";
 import { formatDate } from "@/lib/format-date";
-import { bookingStatusLabels, serviceTypeLabels } from "@/lib/service-rules";
+import { inputClass } from "@/components/products/styles";
+import { getStatusLabel } from "@/lib/order-rules";
+import {
+  bookingStatusLabels,
+  getNextBookingStatuses,
+  needsTechnician,
+  serviceTypeLabels,
+} from "@/lib/service-rules";
 import type { ServiceBooking } from "@/types/service";
 
 const headings = [
@@ -14,15 +21,19 @@ const headings = [
   "Booked On",
   "Status",
   "Technician",
+  "Change Status",
   "Actions",
 ];
 
 export default function ServiceTable({
   bookings,
   onView,
+  onChangeStatus,
 }: {
   bookings: ServiceBooking[];
   onView: (booking: ServiceBooking) => void;
+  // Called when the admin picks a new status in a row
+  onChangeStatus: (booking: ServiceBooking, status: string) => void;
 }) {
   return (
     // The table scrolls sideways on small screens
@@ -66,6 +77,9 @@ export default function ServiceTable({
                 {booking.assignedTechnician?.name ?? "—"}
               </td>
               <td className="px-2.5 py-3.5">
+                <RowStatusSelect booking={booking} onChange={onChangeStatus} />
+              </td>
+              <td className="px-2.5 py-3.5">
                 <button
                   type="button"
                   onClick={() => onView(booking)}
@@ -80,6 +94,46 @@ export default function ServiceTable({
           ))}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+// The statuses an admin can pick right in the row. "Assigned" and "In progress"
+// need a technician, so they appear only after one was assigned in the details popup.
+function RowStatusSelect({
+  booking,
+  onChange,
+}: {
+  booking: ServiceBooking;
+  onChange: (booking: ServiceBooking, status: string) => void;
+}) {
+  const options = getNextBookingStatuses(booking.status).filter(
+    (status) => booking.assignedTechnician || !needsTechnician(status),
+  );
+
+  if (getNextBookingStatuses(booking.status).length === 0) {
+    return <span className="text-xs text-slate-500">Final</span>;
+  }
+
+  return (
+    <div className="space-y-1">
+      {/* Always shows the placeholder. Picking a status opens a confirmation first. */}
+      <select
+        aria-label={`Change status of booking ${booking.id}`}
+        value=""
+        onChange={(event) => onChange(booking, event.target.value)}
+        className={`${inputClass} w-36 py-1.5`}
+      >
+        <option value="">Change to...</option>
+        {options.map((status) => (
+          <option key={status} value={status}>
+            {getStatusLabel(status)}
+          </option>
+        ))}
+      </select>
+      {!booking.assignedTechnician && booking.status === "confirmed" && (
+        <p className="text-xs text-slate-500">Open it to assign a technician.</p>
+      )}
     </div>
   );
 }

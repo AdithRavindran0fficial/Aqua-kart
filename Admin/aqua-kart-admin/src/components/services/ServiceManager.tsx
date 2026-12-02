@@ -22,12 +22,15 @@ import type {
   BookingUpdate,
   ServiceBooking,
   ServiceBookingDetails,
+  Technician,
 } from "@/types/service";
 
 const PAGE_SIZE = 10;
 
 // A change waiting for the admin to confirm it
 interface PendingChange {
+  // The booking being changed. It can be a row in the list, with no popup open.
+  bookingId: string;
   title: string;
   message: string;
   update: BookingUpdate;
@@ -181,12 +184,12 @@ export default function ServiceManager() {
   }
 
   // Saves a change, then shows the latest data. Errors are passed to the caller.
-  async function saveChange(update: BookingUpdate) {
-    if (!selectedBooking) {
+  async function saveChange(update: BookingUpdate, bookingId?: string) {
+    const id = bookingId ?? selectedBooking?.id;
+
+    if (!id) {
       return;
     }
-
-    const { id } = selectedBooking;
 
     try {
       await updateBooking(id, update);
@@ -197,13 +200,17 @@ export default function ServiceManager() {
       }
       // 409 means the booking was changed elsewhere, so get the latest data
       if (error instanceof ApiError && error.status === 409) {
-        loadDetails(id);
+        if (openBookingId.current === id) loadDetails(id);
         refreshBookings();
       }
       throw error;
     }
 
-    await Promise.all([loadDetails(id), refreshBookings()]);
+    // The popup is refreshed only if it shows this booking
+    await Promise.all([
+      openBookingId.current === id ? loadDetails(id) : Promise.resolve(),
+      refreshBookings(),
+    ]);
   }
 
   function askToChangeStatus(status: string) {
@@ -211,10 +218,32 @@ export default function ServiceManager() {
       return;
     }
 
+    askToChangeBookingStatus(details, status);
+  }
+
+  // Used by the popup and by the dropdown in a table row
+  function askToChangeBookingStatus(booking: ServiceBooking, status: string) {
+    if (status === "") {
+      return;
+    }
+
+    setNotice("");
     setPendingChange({
+      bookingId: booking.id,
       title: "Confirm Status Change",
-      message: `Change booking ${details.id} from "${getStatusLabel(details.status)}" to "${getStatusLabel(status)}"?`,
+      message: `Change booking ${booking.id} from "${getStatusLabel(booking.status)}" to "${getStatusLabel(status)}"?`,
       update: { status: status as BookingStatus },
+    });
+  }
+
+  // Assigning a technician to a confirmed booking also marks it as Assigned,
+  // so the admin does not have to do it in two steps
+  function saveTechnician(technician: Technician) {
+    const moveToAssigned = details?.status === "confirmed";
+
+    return saveChange({
+      assignedTechnician: technician,
+      ...(moveToAssigned && { status: "assigned" as BookingStatus }),
     });
   }
 
@@ -224,6 +253,7 @@ export default function ServiceManager() {
     }
 
     setPendingChange({
+      bookingId: details.id,
       title: "Remove Technician",
       message:
         details.status === "assigned"
@@ -236,7 +266,7 @@ export default function ServiceManager() {
   async function handleConfirm() {
     if (pendingChange) {
       // If this fails, the popup stays open and shows the error
-      await saveChange(pendingChange.update);
+      await saveChange(pendingChange.update, pendingChange.bookingId);
       setPendingChange(null);
     }
   }
@@ -327,7 +357,11 @@ export default function ServiceManager() {
 
         {pageBookings.length > 0 && (
           <fieldset disabled={isLoading} className="min-w-0">
-            <ServiceTable bookings={pageBookings} onView={openDetails} />
+            <ServiceTable
+              bookings={pageBookings}
+              onView={openDetails}
+              onChangeStatus={askToChangeBookingStatus}
+            />
           </fieldset>
         )}
 
@@ -357,9 +391,7 @@ export default function ServiceManager() {
           errorMessage={detailsError}
           onRetry={() => loadDetails(selectedBooking.id)}
           onChangeStatus={askToChangeStatus}
-          onSaveTechnician={(technician) =>
-            saveChange({ assignedTechnician: technician })
-          }
+          onSaveTechnician={saveTechnician}
           onRemoveTechnician={askToRemoveTechnician}
           onSaveNotes={(adminNotes) => saveChange({ adminNotes })}
           onClose={closeDetails}
@@ -367,7 +399,7 @@ export default function ServiceManager() {
       )}
 
       {/* Opens on top of the details popup */}
-      {selectedBooking && pendingChange && (
+      {pendingChange && (
         <BookingConfirmDialog
           title={pendingChange.title}
           message={pendingChange.message}

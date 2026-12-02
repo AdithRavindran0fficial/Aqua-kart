@@ -46,6 +46,8 @@ public sealed partial class CheckoutViewModel : BaseViewModel
 
         _attemptKey = Guid.NewGuid().ToString("N");
         await _dialogs.ShowAsync("Order placed", $"Your order {result.OrderNumber} was placed. Pay cash on delivery.", DialogKind.Success);
+        // Leave the checkout form first, so Back from My orders returns to the (now empty) cart
+        await _navigation.GoBackAsync();
         await _navigation.GoToAsync(Routes.Orders);
     }
 }

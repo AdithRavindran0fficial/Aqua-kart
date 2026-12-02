@@ -3,4 +3,6 @@
     <color name="colorPrimary">#0288D1</color>
     <color name="colorPrimaryDark">#01579B</color>
     <color name="colorAccent">#0891B2</color>
+    <!-- Tint of the small notification icon -->
+    <color name="notification_accent">#0891B2</color>
 </resources>

@@ -148,6 +148,7 @@ export default function ServiceDetailsModal({
                 onUpdate={onChangeStatus}
               />
               {!assignedTechnician &&
+                details.status !== "pending" &&
                 statusOptions.length <
                   getNextBookingStatuses(details.status).length && (
                   <p className="text-xs text-slate-500">
