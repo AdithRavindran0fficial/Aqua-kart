@@ -26,6 +26,9 @@ import type {
 const PAGE_SIZE = 10;
 
 interface PendingChange {
+  // The order being changed. It can be a row in the list, with no popup open.
+  orderId: string;
+  orderNumber: string;
   field: StatusField;
   from: string;
   to: string;
@@ -168,16 +171,36 @@ export default function OrderManager() {
 
   function askToUpdate(field: StatusField, status: string) {
     if (details) {
-      setPendingChange({ field, from: details[field], to: status });
+      setPendingChange({
+        orderId: details.id,
+        orderNumber: details.orderNumber,
+        field,
+        from: details[field],
+        to: status,
+      });
     }
   }
 
+  // The dropdown in a table row. It uses the same confirmation as the popup.
+  function askToUpdateFromRow(order: Order, status: string) {
+    if (status === "") return;
+
+    setNotice("");
+    setPendingChange({
+      orderId: order.id,
+      orderNumber: order.orderNumber,
+      field: "orderStatus",
+      from: order.orderStatus,
+      to: status,
+    });
+  }
+
   async function handleConfirm() {
-    if (!selectedOrder || !pendingChange) {
+    if (!pendingChange) {
       return;
     }
 
-    const { id } = selectedOrder;
+    const id = pendingChange.orderId;
 
     try {
       await updateOrder(id, {
@@ -190,7 +213,7 @@ export default function OrderManager() {
       }
       // 409 means the order was changed elsewhere, so get the latest data
       if (error instanceof ApiError && error.status === 409) {
-        loadDetails(id);
+        if (openOrderId.current === id) loadDetails(id);
         refreshOrders();
       }
       // The popup stays open and shows the error
@@ -198,7 +221,11 @@ export default function OrderManager() {
     }
 
     setPendingChange(null);
-    await Promise.all([loadDetails(id), refreshOrders()]);
+    // The popup is refreshed only if it shows this order
+    await Promise.all([
+      openOrderId.current === id ? loadDetails(id) : Promise.resolve(),
+      refreshOrders(),
+    ]);
   }
 
   return (
@@ -287,7 +314,11 @@ export default function OrderManager() {
 
         {pageOrders.length > 0 && (
           <fieldset disabled={isLoading} className="min-w-0">
-            <OrderTable orders={pageOrders} onView={openDetails} />
+            <OrderTable
+              orders={pageOrders}
+              onView={openDetails}
+              onChangeStatus={askToUpdateFromRow}
+            />
           </fieldset>
         )}
 
@@ -321,10 +352,10 @@ export default function OrderManager() {
         />
       )}
 
-      {/* Opens on top of the details popup */}
-      {selectedOrder && pendingChange && (
+      {/* Opens on top of the details popup, or on its own from a table row */}
+      {pendingChange && (
         <StatusConfirmDialog
-          orderId={selectedOrder.id}
+          orderId={pendingChange.orderNumber || pendingChange.orderId}
           field={pendingChange.field}
           from={pendingChange.from}
           to={pendingChange.to}
