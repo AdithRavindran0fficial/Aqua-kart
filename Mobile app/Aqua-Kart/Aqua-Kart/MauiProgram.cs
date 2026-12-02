@@ -130,6 +130,10 @@ namespace Aqua_Kart
             services.AddTransient<IAccountRole, AccountRole>();
             services.AddTransient<IOrderService, OrderService>();
             services.AddTransient<IInboxService, InboxService>();
+            services.AddTransient<OrderDetailsPage>();
+            services.AddTransient<OrderDetailsViewModel>();
+            services.AddTransient<ProductDetailsPage>();
+            services.AddTransient<ProductDetailsViewModel>();
             services.AddTransient<OrdersPage>();
             services.AddTransient<OrdersViewModel>();
             services.AddTransient<IServiceBookingService, ServiceBookingService>();

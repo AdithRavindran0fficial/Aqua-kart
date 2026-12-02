@@ -7,6 +7,9 @@
     x:DataType="models:Product">
 
     <Border Style="{StaticResource ProductCardBorder}">
+        <Border.GestureRecognizers>
+            <TapGestureRecognizer Tapped="OnCardTapped" />
+        </Border.GestureRecognizers>
         <VerticalStackLayout Spacing="0">
 
             <!-- Picture, or a soft background with an emoji until the product has one -->

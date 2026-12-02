@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="Aqua_Kart.Views.Shared.ProductDetailsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:Aqua_Kart.ViewModels.Shared"
+    x:DataType="vm:ProductDetailsViewModel"
+    Title="Product"
+    Style="{StaticResource PageStyle}">
+
+    <Grid RowDefinitions="*,Auto">
+        <ScrollView>
+            <VerticalStackLayout IsVisible="{Binding HasProduct}" Spacing="0">
+                <Grid HeightRequest="280">
+                    <BoxView Background="{StaticResource PlaceholderGradient}" />
+                    <Label FontSize="96" HorizontalOptions="Center" Text="{Binding Product.Emoji}" VerticalOptions="Center" />
+                    <Image Aspect="AspectFill" IsVisible="{Binding Product.HasImage}" Source="{Binding Product.ImageUrl}" />
+                </Grid>
+
+                <VerticalStackLayout Padding="20" Spacing="8">
+                    <Label Style="{StaticResource HintLabel}" Text="{Binding Product.CategoryName}" />
+                    <Label FontFamily="OpenSansSemibold" FontSize="22" Text="{Binding Product.Name}" />
+                    <Label FontFamily="OpenSansSemibold" FontSize="20" Text="{Binding Product.RetailPriceText}" />
+                    <Label FontFamily="OpenSansSemibold" FontSize="15" IsVisible="{Binding Product.HasWholesalePrice}" Text="{Binding Product.WholesalePriceText}" TextColor="{StaticResource DealerPrimary}" />
+                    <Label FontFamily="OpenSansSemibold" IsVisible="{Binding Product.IsOutOfStock}" Text="Out of stock" TextColor="#B91C1C" />
+                    <Label Margin="0,8,0,0" FontFamily="OpenSansSemibold" FontSize="16" Text="About this product" />
+                    <Label Text="{Binding Product.Description}" />
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Border Grid.Row="1" IsVisible="{Binding HasProduct}" Padding="20,12" Style="{StaticResource ProductCardBorder}">
+            <Button Command="{Binding AddToCartCommand}" IsEnabled="{Binding Product.InStock}" Style="{StaticResource GradientButton}" Text="Add to cart" />
+        </Border>
+    </Grid>
+</ContentPage>

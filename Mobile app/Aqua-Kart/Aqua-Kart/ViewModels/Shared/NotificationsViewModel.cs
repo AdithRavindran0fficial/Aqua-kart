@@ -57,7 +57,8 @@ public sealed partial class NotificationsViewModel : BaseViewModel
         }
 
         if (item.OrderId.Length > 0)
-            await _navigation.GoToAsync(Routes.Orders);
+            // Straight to the order the message is about
+            await _navigation.GoToAsync(Routes.OrderDetails, new Dictionary<string, object> { [Routes.OrderIdParameter] = item.OrderId });
     }
 
     [RelayCommand]

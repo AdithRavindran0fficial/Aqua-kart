@@ -77,7 +77,7 @@
 
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="models:Product">
-                        <controls:ProductCard AddClicked="OnAddClicked" />
+                        <controls:ProductCard AddClicked="OnAddClicked" Opened="OnProductOpened" />
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
 

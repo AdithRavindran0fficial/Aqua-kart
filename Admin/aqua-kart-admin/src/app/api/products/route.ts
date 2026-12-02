@@ -78,7 +78,13 @@ export async function POST(request: Request) {
 
   try {
     const now = Timestamp.now();
-    const newProduct = { ...productFields, createdAt: now, updatedAt: now };
+    // Not featured unless the admin asked for it
+    const newProduct = {
+      isFeatured: false,
+      ...productFields,
+      createdAt: now,
+      updatedAt: now,
+    };
     const newPrice = { wholesalePrice, updatedAt: now };
 
     const productRef = adminDb.collection(PRODUCT_COLLECTION).doc();

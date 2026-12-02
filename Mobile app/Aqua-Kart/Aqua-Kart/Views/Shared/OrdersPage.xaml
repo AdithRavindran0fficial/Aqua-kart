@@ -22,6 +22,9 @@
                     <CollectionView.ItemTemplate>
                         <DataTemplate x:DataType="models:OrderSummary">
                             <Border Margin="16,0" Padding="14" Style="{StaticResource ProductCardBorder}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:OrdersViewModel}}, Path=OpenCommand}" CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
                                 <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="4">
                                     <Label FontFamily="OpenSansSemibold" Text="{Binding Heading}" />
                                     <Label Grid.Column="1" FontFamily="OpenSansSemibold" Text="{Binding StatusText}" TextColor="{StaticResource Primary}" />

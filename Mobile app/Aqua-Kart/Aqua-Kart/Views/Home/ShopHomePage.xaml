@@ -119,7 +119,7 @@
                                 <HorizontalStackLayout BindableLayout.ItemsSource="{Binding Featured}" Spacing="12">
                                     <BindableLayout.ItemTemplate>
                                         <DataTemplate x:DataType="models:Product">
-                                            <controls:ProductCard AddClicked="OnAddClicked" WidthRequest="172" />
+                                            <controls:ProductCard AddClicked="OnAddClicked" Opened="OnProductOpened" WidthRequest="172" />
                                         </DataTemplate>
                                     </BindableLayout.ItemTemplate>
                                 </HorizontalStackLayout>
@@ -140,7 +140,7 @@
 
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="models:Product">
-                        <controls:ProductCard AddClicked="OnAddClicked" />
+                        <controls:ProductCard AddClicked="OnAddClicked" Opened="OnProductOpened" />
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
 

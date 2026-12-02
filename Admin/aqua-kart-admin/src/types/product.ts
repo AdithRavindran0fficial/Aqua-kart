@@ -9,6 +9,8 @@ export interface ProductInput {
   stockQuantity: number;
   categoryId: string;
   isActive: boolean;
+  // Optional: new products are not featured unless the admin ticks it
+  isFeatured?: boolean;
 }
 
 // A product as returned by the admin API. Never send this to customers,
@@ -24,6 +26,7 @@ export interface Product {
   stockQuantity: number;
   categoryId: string;
   isActive: boolean;
+  isFeatured: boolean;
   createdAt: string;
   updatedAt: string;
 }

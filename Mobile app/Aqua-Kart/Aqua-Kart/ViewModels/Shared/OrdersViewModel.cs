@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using Aqua_Kart.Models;
+using Aqua_Kart.Navigation;
 using Aqua_Kart.Services.Dialogs;
 using Aqua_Kart.Services.Orders;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -11,15 +12,17 @@ public sealed partial class OrdersViewModel : BaseViewModel
 {
     private readonly IOrderService _orders;
     private readonly IDialogService _dialogs;
+    private readonly INavigationService _navigation;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsEmpty))]
     private bool _hasLoaded;
 
-    public OrdersViewModel(IOrderService orders, IDialogService dialogs)
+    public OrdersViewModel(IOrderService orders, IDialogService dialogs, INavigationService navigation)
     {
         _orders = orders;
         _dialogs = dialogs;
+        _navigation = navigation;
     }
 
     public ObservableCollection<OrderSummary> Items { get; } = [];
@@ -42,6 +45,10 @@ public sealed partial class OrdersViewModel : BaseViewModel
             OnPropertyChanged(nameof(IsEmpty));
         });
     }
+
+    [RelayCommand]
+    private Task OpenAsync(OrderSummary order)
+        => _navigation.GoToAsync(Routes.OrderDetails, new Dictionary<string, object> { [Routes.OrderIdParameter] = order.Id });
 
     [RelayCommand]
     private async Task CancelAsync(OrderSummary order)

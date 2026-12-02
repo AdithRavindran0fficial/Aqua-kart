@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="Aqua_Kart.Views.Shared.OrderDetailsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:models="clr-namespace:Aqua_Kart.Models"
+    xmlns:vm="clr-namespace:Aqua_Kart.ViewModels.Shared"
+    x:DataType="vm:OrderDetailsViewModel"
+    Title="Order details"
+    Style="{StaticResource PageStyle}">
+
+    <Grid>
+        <ActivityIndicator HorizontalOptions="Center" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" VerticalOptions="Center" Color="#0891B2" />
+
+        <ScrollView>
+            <VerticalStackLayout Padding="16" Spacing="14">
+                <Label IsVisible="{Binding HasError}" Text="{Binding ErrorMessage}" TextColor="{StaticResource Danger}" />
+
+                <VerticalStackLayout IsVisible="{Binding HasOrder}" Spacing="14">
+                    <Border Padding="16" Style="{StaticResource ProductCardBorder}">
+                        <VerticalStackLayout Spacing="4">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label FontFamily="OpenSansSemibold" FontSize="17" Text="{Binding Order.Heading}" />
+                                <Label Grid.Column="1" FontFamily="OpenSansSemibold" Text="{Binding Order.StatusText}" TextColor="{StaticResource Primary}" />
+                            </Grid>
+                            <Label Style="{StaticResource HintLabel}" Text="{Binding Order.DateText}" />
+                            <Label Style="{StaticResource HintLabel}" Text="{Binding Order.PaymentText}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Label FontFamily="OpenSansSemibold" FontSize="16" Text="Items" />
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Order.Items}" Spacing="8">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:OrderLine">
+                                <Border Padding="12" Style="{StaticResource ProductCardBorder}">
+                                    <Grid ColumnDefinitions="56,*,Auto" ColumnSpacing="12">
+                                        <Border HeightRequest="56" StrokeShape="RoundRectangle 12" StrokeThickness="0" WidthRequest="56" BackgroundColor="#E0F2FE">
+                                            <Grid>
+                                                <Label FontSize="24" HorizontalOptions="Center" Text="💧" VerticalOptions="Center" />
+                                                <Image Aspect="AspectFill" IsVisible="{Binding HasImage}" Source="{Binding ProductImage}" />
+                                            </Grid>
+                                        </Border>
+                                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                            <Label FontFamily="OpenSansSemibold" FontSize="14" LineBreakMode="TailTruncation" MaxLines="2" Text="{Binding ProductName}" />
+                                            <Label Style="{StaticResource HintLabel}" FontSize="12" Text="{Binding QuantityText}" />
+                                        </VerticalStackLayout>
+                                        <Label Grid.Column="2" FontFamily="OpenSansSemibold" Text="{Binding LineTotalText}" VerticalOptions="Center" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+
+                    <Grid ColumnDefinitions="*,Auto" Margin="4,0">
+                        <Label FontFamily="OpenSansSemibold" FontSize="16" Text="Total" />
+                        <Label Grid.Column="1" FontFamily="OpenSansSemibold" FontSize="18" Text="{Binding Order.TotalText}" />
+                    </Grid>
+
+                    <Label FontFamily="OpenSansSemibold" FontSize="16" Text="Delivery address" />
+                    <Label Text="{Binding Order.AddressText}" />
+
+                    <Label FontFamily="OpenSansSemibold" FontSize="16" Text="Progress" />
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Order.Timeline}" Spacing="8">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:OrderHistoryEntry">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                                    <Label Text="●" TextColor="{StaticResource Primary}" VerticalOptions="Start" />
+                                    <VerticalStackLayout Grid.Column="1">
+                                        <Label FontFamily="OpenSansSemibold" Text="{Binding Text}" />
+                                        <Label Style="{StaticResource HintLabel}" FontSize="12" Text="{Binding DateText}" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+
+                    <Button Command="{Binding CancelCommand}" IsEnabled="{Binding IsNotBusy}" IsVisible="{Binding Order.CanCancel}" Style="{StaticResource LinkButton}" Text="Cancel order" HorizontalOptions="Start" />
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

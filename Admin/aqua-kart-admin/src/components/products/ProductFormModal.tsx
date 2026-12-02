@@ -72,6 +72,7 @@ export default function ProductFormModal({
     product ? String(product.stockQuantity) : "",
   );
   const [isActive, setIsActive] = useState(product?.isActive ?? true);
+  const [isFeatured, setIsFeatured] = useState(product?.isFeatured ?? false);
   const [errors, setErrors] = useState<FormErrors>({});
   const [isUploading, setIsUploading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -143,6 +144,7 @@ export default function ProductFormModal({
         wholesalePrice: Number(wholesalePrice),
         stockQuantity: Number(stockQuantity),
         isActive,
+        isFeatured,
       });
     } catch (error) {
       setSaveError(
@@ -283,6 +285,16 @@ export default function ProductFormModal({
               className="size-4 accent-sky-700"
             />
             Active
+          </label>
+
+          <label className="flex items-center gap-2 text-sm font-medium">
+            <input
+              type="checkbox"
+              checked={isFeatured}
+              onChange={(event) => setIsFeatured(event.target.checked)}
+              className="size-4 accent-sky-700"
+            />
+            Featured on the app home page
           </label>
 
           {saveError && (

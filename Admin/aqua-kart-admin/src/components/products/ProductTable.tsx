@@ -81,6 +81,9 @@ export default function ProductTable({
               </td>
               <td className="px-3 py-3">
                 <StatusBadge status={product.isActive ? "Active" : "Inactive"} />
+                {product.isFeatured && (
+                  <p className="mt-1 text-xs font-medium text-amber-700">★ Featured</p>
+                )}
               </td>
               <td className="px-3 py-3">
                 <div className="flex gap-2">

@@ -12,6 +12,8 @@ public partial class DealerShell : Shell
         Routing.RegisterRoute(Routes.Notifications, typeof(NotificationsPage));
         Routing.RegisterRoute(Routes.ServiceBookings, typeof(ServiceBookingsPage));
         Routing.RegisterRoute(Routes.BookService, typeof(BookServicePage));
+        Routing.RegisterRoute(Routes.OrderDetails, typeof(OrderDetailsPage));
+        Routing.RegisterRoute(Routes.ProductDetails, typeof(ProductDetailsPage));
         Routing.RegisterRoute(Routes.Checkout, typeof(CheckoutPage));
     }
 }

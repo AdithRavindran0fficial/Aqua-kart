@@ -23,6 +23,8 @@ export interface ProductChanges {
   stockQuantity?: number;
   categoryId?: string;
   isActive?: boolean;
+  // Shown on the home page of the mobile app
+  isFeatured?: boolean;
 }
 
 // A Firestore document ID cannot be empty or contain "/"
@@ -45,6 +47,7 @@ export function readProductChanges(
     stockQuantity,
     categoryId,
     isActive,
+    isFeatured,
   } = body;
 
   if (name !== undefined) {
@@ -98,6 +101,12 @@ export function readProductChanges(
     }
     changes.isActive = isActive;
   }
+  if (isFeatured !== undefined) {
+    if (typeof isFeatured !== "boolean") {
+      return { error: "Featured must be true or false." };
+    }
+    changes.isFeatured = isFeatured;
+  }
 
   return { changes };
 }
@@ -142,6 +151,7 @@ export function toProduct(
     stockQuantity: Number(data.stockQuantity ?? 0),
     categoryId: String(data.categoryId ?? ""),
     isActive: data.isActive === true,
+    isFeatured: data.isFeatured === true,
     createdAt: toIsoString(data.createdAt),
     updatedAt: toIsoString(data.updatedAt),
   };

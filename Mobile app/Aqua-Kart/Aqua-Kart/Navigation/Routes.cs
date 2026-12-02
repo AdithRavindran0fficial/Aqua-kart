@@ -28,9 +28,15 @@ public static class Routes
     public const string Checkout = "checkout";
     public const string ServiceBookings = "service-bookings";
     public const string BookService = "book-service";
+    public const string OrderDetails = "order-details";
+    public const string ProductDetails = "product-details";
 
     /// <summary>Navigation parameter that carries a UserProfile.</summary>
     public const string ProfileParameter = "profile";
+
+    /// <summary>Navigation parameters for the details pages: an order ID, or a Product.</summary>
+    public const string OrderIdParameter = "orderId";
+    public const string ProductParameter = "product";
 
     /// <summary>Navigation parameters that open the Shop tab with a search or a category.</summary>
     public const string QueryParameter = "query";

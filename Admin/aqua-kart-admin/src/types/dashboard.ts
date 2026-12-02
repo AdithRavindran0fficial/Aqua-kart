@@ -7,10 +7,20 @@ export interface SummaryCard {
 
 export interface RecentOrder {
   id: string;
+  // What the admin sees as the order ID
+  label: string;
   customerName: string;
-  productName: string;
+  // For example "Purifier +2 more"
+  itemsText: string;
+  // ISO date text
   date: string;
   amount: number;
-  paymentStatus: "Paid" | "Unpaid";
-  orderStatus: "Pending" | "Processing" | "Delivered" | "Cancelled";
+  // Already in words, such as "Paid" or "Processing"
+  paymentStatus: string;
+  orderStatus: string;
+}
+
+export interface DashboardData {
+  cards: SummaryCard[];
+  recentOrders: RecentOrder[];
 }
