@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using Aqua_Kart.Models;
+using Aqua_Kart.Navigation;
 using Aqua_Kart.Services.Catalog;
 using Aqua_Kart.ViewModels.Shared;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -8,7 +9,7 @@ using CommunityToolkit.Mvvm.Input;
 namespace Aqua_Kart.ViewModels.Catalog;
 
 /// <summary>Product list used by both customers and dealers.</summary>
-public sealed partial class ProductListViewModel : BaseViewModel
+public sealed partial class ProductListViewModel : BaseViewModel, IQueryAttributable
 {
     private readonly ICatalogService _catalog;
     private List<Product> _allProducts = [];
@@ -30,6 +31,22 @@ public sealed partial class ProductListViewModel : BaseViewModel
 
     /// <summary>The products that match the search and category.</summary>
     public ObservableCollection<Product> Products { get; } = [];
+
+    /// <summary>Applies the search or category chosen on the home page.</summary>
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
+    {
+        if (!query.ContainsKey(Routes.QueryParameter) && !query.ContainsKey(Routes.CategoryParameter))
+            return;
+
+        // A missing value means "no search" or "all categories"
+        _selectedCategoryId = query.TryGetValue(Routes.CategoryParameter, out var category) ? category as string ?? string.Empty : string.Empty;
+        SearchText = query.TryGetValue(Routes.QueryParameter, out var search) ? search as string ?? string.Empty : string.Empty;
+
+        foreach (var item in Categories)
+            item.IsSelected = item.Id == _selectedCategoryId;
+
+        ApplyFilter();
+    }
 
     /// <summary>Loads once when the page first opens.</summary>
     public Task LoadFirstTimeAsync() => _hasLoaded ? Task.CompletedTask : LoadAsync();

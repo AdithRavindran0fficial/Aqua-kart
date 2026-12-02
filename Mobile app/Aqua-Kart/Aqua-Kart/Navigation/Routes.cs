@@ -14,9 +14,20 @@ public static class Routes
     public const string Login = "login";
     public const string Register = "register";
     public const string AccountStatus = "account-status";
-    public const string CustomerHome = "customer-home";
-    public const string DealerHome = "dealer-home";
+
+    /// <summary>The sign-in page opened over the shopping screens, so a visitor can go back to browsing.</summary>
+    public const string SignIn = "sign-in";
+
+    // The tabs of the customer and dealer shells
+    public const string Home = "home";
+    public const string Shop = "shop";
+    public const string Cart = "cart";
+    public const string Profile = "profile";
 
     /// <summary>Navigation parameter that carries a UserProfile.</summary>
     public const string ProfileParameter = "profile";
+
+    /// <summary>Navigation parameters that open the Shop tab with a search or a category.</summary>
+    public const string QueryParameter = "query";
+    public const string CategoryParameter = "categoryId";
 }

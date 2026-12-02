@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="Aqua_Kart.Views.Profile.ProfilePage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:Aqua_Kart.Controls"
+    xmlns:vm="clr-namespace:Aqua_Kart.ViewModels.Shared"
+    x:DataType="vm:ProfileViewModel"
+    Title="Profile"
+    Style="{StaticResource PageStyle}"
+    Shell.NavBarIsVisible="False">
+
+    <Grid RowDefinitions="Auto,*">
+        <Border Style="{StaticResource HeaderBorder}" HeightRequest="190">
+            <Grid>
+                <Ellipse Style="{StaticResource HeaderBubble}" HeightRequest="170" WidthRequest="170" HorizontalOptions="End" VerticalOptions="Start" Margin="0,-60,-45,0" />
+                <VerticalStackLayout Spacing="8" VerticalOptions="Center" Padding="0,0,0,24">
+                    <!-- Initial of the signed-in user, or a drop for visitors -->
+                    <Border BackgroundColor="White" HeightRequest="76" WidthRequest="76" HorizontalOptions="Center" StrokeShape="RoundRectangle 38" StrokeThickness="0">
+                        <Grid>
+                            <Label FontSize="32" HorizontalOptions="Center" IsVisible="{Binding IsGuest}" Text="💧" VerticalOptions="Center" />
+                            <Label FontFamily="OpenSansSemibold" FontSize="32" HorizontalOptions="Center" IsVisible="{Binding IsSignedIn}" Text="{Binding Initial}" TextColor="#0E7490" VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
+                    <Label Style="{StaticResource HeaderTitle}" FontSize="22" IsVisible="{Binding IsSignedIn}" Text="{Binding Name}" SemanticProperties.HeadingLevel="Level1" />
+                    <Label Style="{StaticResource HeaderTitle}" FontSize="22" IsVisible="{Binding IsGuest}" Text="Welcome, guest" />
+                </VerticalStackLayout>
+            </Grid>
+        </Border>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout>
+                <!-- Visitors are asked to sign in -->
+                <controls:GuestPromptView
+                    Heading="Sign in to your account"
+                    IsVisible="{Binding IsGuest}"
+                    Message="Sign in to see your profile, orders and saved details." />
+
+                <VerticalStackLayout IsVisible="{Binding IsSignedIn}" Padding="20,20,20,24" Spacing="14">
+                    <Border Style="{StaticResource AuthCard}" Margin="0">
+                        <VerticalStackLayout Spacing="14">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Style="{StaticResource HintLabel}" FontSize="12" Text="Account type" />
+                                <Label FontFamily="OpenSansSemibold" FontSize="15" Text="{Binding RoleText}" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Spacing="2">
+                                <Label Style="{StaticResource HintLabel}" FontSize="12" Text="Email" />
+                                <Label FontFamily="OpenSansSemibold" FontSize="15" Text="{Binding Email}" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Spacing="2">
+                                <Label Style="{StaticResource HintLabel}" FontSize="12" Text="Phone" />
+                                <Label FontFamily="OpenSansSemibold" FontSize="15" Text="{Binding Phone}" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout IsVisible="{Binding IsDealer}" Spacing="2">
+                                <Label Style="{StaticResource HintLabel}" FontSize="12" Text="Business" />
+                                <Label FontFamily="OpenSansSemibold" FontSize="15" Text="{Binding BusinessName}" />
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Style="{StaticResource MessageBox}" BackgroundColor="{AppThemeBinding Light=#FEF2F2, Dark=#3B1518}" IsVisible="{Binding HasError}">
+                        <Label FontSize="13" Text="{Binding ErrorMessage}" TextColor="{AppThemeBinding Light=#B91C1C, Dark=#FCA5A5}" />
+                    </Border>
+
+                    <Button Style="{StaticResource GradientButton}" Command="{Binding SignOutCommand}" IsEnabled="{Binding IsNotBusy}" Text="Sign out" />
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

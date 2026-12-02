@@ -1,22 +1,21 @@
 <?xml version="1.0" encoding="UTF-8" ?>
+<!-- Used by visitors who are not signed in, and by customers -->
 <Shell
     x:Class="Aqua_Kart.Views.Customer.CustomerShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:customer="clr-namespace:Aqua_Kart.Views.Customer"
+    xmlns:cart="clr-namespace:Aqua_Kart.Views.Cart"
     xmlns:catalog="clr-namespace:Aqua_Kart.Views.Catalog"
+    xmlns:home="clr-namespace:Aqua_Kart.Views.Home"
+    xmlns:profile="clr-namespace:Aqua_Kart.Views.Profile"
     Shell.BackgroundColor="{StaticResource Primary}"
     Shell.TitleColor="{StaticResource White}"
-    Shell.TabBarForegroundColor="{StaticResource Primary}"
-    Shell.TabBarTitleColor="{StaticResource Primary}">
+    Shell.TabBarForegroundColor="#0891B2"
+    Shell.TabBarTitleColor="#0891B2">
     <TabBar>
-        <ShellContent
-            Title="Home"
-            ContentTemplate="{DataTemplate customer:CustomerHomePage}"
-            Route="customer-home" />
-        <ShellContent
-            Title="Products"
-            ContentTemplate="{DataTemplate catalog:ProductListPage}"
-            Route="customer-products" />
+        <ShellContent Title="Home" Icon="tab_home" ContentTemplate="{DataTemplate home:ShopHomePage}" Route="home" />
+        <ShellContent Title="Shop" Icon="tab_shop" ContentTemplate="{DataTemplate catalog:ProductListPage}" Route="shop" />
+        <ShellContent Title="Cart" Icon="tab_cart" ContentTemplate="{DataTemplate cart:CartPage}" Route="cart" />
+        <ShellContent Title="Profile" Icon="tab_profile" ContentTemplate="{DataTemplate profile:ProfilePage}" Route="profile" />
     </TabBar>
 </Shell>

@@ -16,10 +16,16 @@ public sealed class Product
     public decimal? WholesalePrice { get; set; }
 
     public bool InStock { get; set; }
+
+    /// <summary>Chosen to appear on the home page.</summary>
+    public bool IsFeatured { get; set; }
+
     public string CategoryId { get; set; } = string.Empty;
     public string CategoryName { get; set; } = string.Empty;
 
     // Text for the screen
+    public string Emoji => CategoryStyle.EmojiFor(CategoryName);
+    public bool HasImage => !string.IsNullOrWhiteSpace(ImageUrl);
     public bool IsOutOfStock => !InStock;
     public bool HasWholesalePrice => WholesalePrice is not null;
     public string RetailPriceText => HasWholesalePrice ? $"Retail {Format(RetailPrice)}" : Format(RetailPrice);

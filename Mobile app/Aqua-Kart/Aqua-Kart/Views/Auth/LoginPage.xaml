@@ -19,6 +19,19 @@
                     <Ellipse Style="{StaticResource HeaderBubble}" HeightRequest="180" WidthRequest="180" HorizontalOptions="End" VerticalOptions="Start" Margin="0,-60,-50,0" />
                     <Ellipse Style="{StaticResource HeaderBubble}" HeightRequest="120" WidthRequest="120" HorizontalOptions="Start" VerticalOptions="End" Margin="-40,0,0,10" />
 
+                    <Button
+                        x:Name="BackButton"
+                        Clicked="OnBack"
+                        Text="‹ Back"
+                        BackgroundColor="Transparent"
+                        TextColor="White"
+                        FontFamily="OpenSansSemibold"
+                        FontSize="16"
+                        HorizontalOptions="Start"
+                        IsVisible="False"
+                        VerticalOptions="Start"
+                        Margin="8,8,0,0" />
+
                     <VerticalStackLayout Spacing="8" VerticalOptions="Center" Padding="24,0,24,24">
                         <Border BackgroundColor="White" HeightRequest="76" WidthRequest="76" HorizontalOptions="Center" StrokeThickness="0" StrokeShape="RoundRectangle 24">
                             <!-- Water drop -->

@@ -3,20 +3,16 @@
     x:Class="Aqua_Kart.Views.Dealer.DealerShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:dealer="clr-namespace:Aqua_Kart.Views.Dealer"
     xmlns:catalog="clr-namespace:Aqua_Kart.Views.Catalog"
+    xmlns:home="clr-namespace:Aqua_Kart.Views.Home"
+    xmlns:profile="clr-namespace:Aqua_Kart.Views.Profile"
     Shell.BackgroundColor="{StaticResource DealerPrimary}"
     Shell.TitleColor="{StaticResource White}"
     Shell.TabBarForegroundColor="{StaticResource DealerPrimary}"
     Shell.TabBarTitleColor="{StaticResource DealerPrimary}">
     <TabBar>
-        <ShellContent
-            Title="Dashboard"
-            ContentTemplate="{DataTemplate dealer:DealerHomePage}"
-            Route="dealer-home" />
-        <ShellContent
-            Title="Products"
-            ContentTemplate="{DataTemplate catalog:ProductListPage}"
-            Route="dealer-products" />
+        <ShellContent Title="Home" Icon="tab_home" ContentTemplate="{DataTemplate home:ShopHomePage}" Route="home" />
+        <ShellContent Title="Shop" Icon="tab_shop" ContentTemplate="{DataTemplate catalog:ProductListPage}" Route="shop" />
+        <ShellContent Title="Profile" Icon="tab_profile" ContentTemplate="{DataTemplate profile:ProfilePage}" Route="profile" />
     </TabBar>
 </Shell>

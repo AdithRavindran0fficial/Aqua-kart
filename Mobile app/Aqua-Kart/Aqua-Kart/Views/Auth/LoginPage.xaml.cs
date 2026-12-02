@@ -10,7 +10,17 @@ public partial class LoginPage : ContentPage
         BindingContext = viewModel;
     }
 
-    private void OnTogglePassword(object? sender, EventArgs e)
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        // Opened over another page: let the user go back to browsing
+        BackButton.IsVisible = Navigation.NavigationStack.Count > 1;
+    }
+
+    private async void OnBack(object? sender, EventArgs e) => await Shell.Current.GoToAsync("..");
+
+    private void OnTogglePassword(
+object? sender, EventArgs e)
     {
         PasswordEntry.IsPassword = !PasswordEntry.IsPassword;
 

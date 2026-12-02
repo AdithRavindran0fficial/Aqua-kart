@@ -31,7 +31,7 @@ public sealed class AppFlow : IAppFlow
         // The account exists but the details were never saved
         if (profile is null)
         {
-            await _navigation.GoToAsync($"//{Routes.Login}/{Routes.Register}");
+            await ShowInStartupShellAsync($"//{Routes.Login}/{Routes.Register}");
             return;
         }
 
@@ -43,7 +43,7 @@ public sealed class AppFlow : IAppFlow
 
         if (profile.IsBlocked || (isDealer && profile.DealerStatus != "approved"))
         {
-            await _navigation.GoToAsync(
+            await ShowInStartupShellAsync(
                 $"//{Routes.AccountStatus}",
                 new Dictionary<string, object> { [Routes.ProfileParameter] = profile });
             return;
@@ -52,13 +52,24 @@ public sealed class AppFlow : IAppFlow
         _navigation.SwitchExperience(isDealer ? AppExperience.Dealer : AppExperience.Customer);
     }
 
+    // These pages belong to the startup shell. From the shopping screens, such as a visitor
+    // signing in, the startup shell is opened again and chooses the page itself.
+    private async Task ShowInStartupShellAsync(string route, IDictionary<string, object>? parameters = null)
+    {
+        if (_navigation.IsStartupShell)
+            await _navigation.GoToAsync(route, parameters);
+        else
+            _navigation.SwitchExperience(AppExperience.Startup);
+    }
+
     public async Task SignOutAsync()
+
     {
         // First, while the user can still call the server
         await _push.UnregisterAsync();
         await _auth.SignOutAsync();
 
-        // A new startup shell opens the login page, with no earlier screens to go back to
+        // A new startup shell opens the home page, with no earlier screens to go back to
         _navigation.SwitchExperience(AppExperience.Startup);
     }
 }

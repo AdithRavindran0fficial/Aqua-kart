@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView
+    x:Class="Aqua_Kart.Controls.ProductCard"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:models="clr-namespace:Aqua_Kart.Models"
+    x:DataType="models:Product">
+
+    <Border Style="{StaticResource ProductCardBorder}">
+        <VerticalStackLayout Spacing="0">
+
+            <!-- Picture, or a soft background with an emoji until the product has one -->
+            <Grid HeightRequest="128">
+                <BoxView Background="{StaticResource PlaceholderGradient}" />
+                <Label FontSize="46" HorizontalOptions="Center" Text="{Binding Emoji}" VerticalOptions="Center" />
+                <Image Aspect="AspectFill" IsVisible="{Binding HasImage}" Source="{Binding ImageUrl}" />
+
+                <Border
+                    Margin="8"
+                    Padding="8,3"
+                    BackgroundColor="#B91C1C"
+                    HorizontalOptions="Start"
+                    IsVisible="{Binding IsOutOfStock}"
+                    StrokeShape="RoundRectangle 10"
+                    StrokeThickness="0"
+                    VerticalOptions="Start">
+                    <Label FontFamily="OpenSansSemibold" FontSize="11" Text="Out of stock" TextColor="White" />
+                </Border>
+            </Grid>
+
+            <VerticalStackLayout Padding="12,10,12,12" Spacing="3">
+                <Label
+                    FontFamily="OpenSansSemibold"
+                    FontSize="14"
+                    LineBreakMode="TailTruncation"
+                    MaxLines="2"
+                    MinimumHeightRequest="38"
+                    Text="{Binding Name}" />
+                <Label Style="{StaticResource HintLabel}" FontSize="12" Text="{Binding CategoryName}" />
+
+                <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
+                    <VerticalStackLayout VerticalOptions="Center">
+                        <Label FontFamily="OpenSansSemibold" FontSize="15" Text="{Binding RetailPriceText}" />
+                        <Label
+                            FontFamily="OpenSansSemibold"
+                            FontSize="12"
+                            IsVisible="{Binding HasWholesalePrice}"
+                            Text="{Binding WholesalePriceText}"
+                            TextColor="{StaticResource DealerPrimary}" />
+                    </VerticalStackLayout>
+
+                    <Button
+                        Grid.Column="1"
+                        Style="{StaticResource AddButton}"
+                        Clicked="OnAddClicked"
+                        IsEnabled="{Binding InStock}"
+                        SemanticProperties.Description="Add to cart" />
+                </Grid>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </Border>
+</ContentView>

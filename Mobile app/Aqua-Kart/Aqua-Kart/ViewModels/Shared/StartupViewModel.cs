@@ -23,7 +23,7 @@ public sealed partial class StartupViewModel : BaseViewModel
         if (_auth.IsSignedIn)
             await _flow.OpenSignedInAsync();
         else
-            await _navigation.GoToAsync($"//{Routes.Login}");
+            _navigation.SwitchExperience(AppExperience.Customer); // guests start on the home page
     });
 
     [RelayCommand]

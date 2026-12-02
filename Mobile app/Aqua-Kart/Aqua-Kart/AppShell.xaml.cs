@@ -11,6 +11,9 @@ namespace Aqua_Kart
 
             // Opened on top of the login page
             Routing.RegisterRoute(Routes.Register, typeof(RegisterPage));
+
+            // The sign-in page opened over the shopping screens, with a Back button
+            Routing.RegisterRoute(Routes.SignIn, typeof(LoginPage));
         }
     }
 }

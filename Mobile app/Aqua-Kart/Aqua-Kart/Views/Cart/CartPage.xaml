@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="Aqua_Kart.Views.Cart.CartPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:Aqua_Kart.Controls"
+    xmlns:vm="clr-namespace:Aqua_Kart.ViewModels.Shared"
+    x:DataType="vm:CartViewModel"
+    Title="Cart"
+    Style="{StaticResource PageStyle}"
+    Shell.NavBarIsVisible="False">
+
+    <Grid RowDefinitions="Auto,*">
+        <Border Style="{StaticResource HeaderBorder}" HeightRequest="120">
+            <Label Style="{StaticResource HeaderTitle}" Text="My cart" VerticalOptions="Center" Margin="0,0,0,12" SemanticProperties.HeadingLevel="Level1" />
+        </Border>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout>
+                <!-- Visitors are asked to sign in -->
+                <controls:GuestPromptView
+                    Heading="Sign in to see your cart"
+                    IsVisible="{Binding IsGuest}"
+                    Message="Create an account or sign in to add products and place orders." />
+
+                <VerticalStackLayout IsVisible="{Binding IsSignedIn}" Padding="28,48" Spacing="12">
+                    <Label FontSize="56" HorizontalOptions="Center" Text="🛒" />
+                    <Label FontFamily="OpenSansSemibold" FontSize="20" HorizontalTextAlignment="Center" Text="Your cart is empty" />
+                    <Label Style="{StaticResource HintLabel}" HorizontalTextAlignment="Center" Text="The cart is the next feature we are building." />
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

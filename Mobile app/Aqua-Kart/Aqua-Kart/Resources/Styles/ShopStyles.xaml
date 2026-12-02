@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Look of the home page and the product cards -->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- Behind a product that has no picture yet -->
+    <LinearGradientBrush x:Key="PlaceholderGradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#E0F2FE" Offset="0" />
+        <GradientStop Color="#BAE6FD" Offset="1" />
+    </LinearGradientBrush>
+
+    <Style x:Key="ProductCardBorder" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource White}, Dark=#171C26}" />
+        <Setter Property="Stroke" Value="{AppThemeBinding Light=#E2E8F0, Dark=#273042}" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 20" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+
+    <!-- Round "+" button on a product -->
+    <Style x:Key="AddButton" TargetType="Button">
+        <Setter Property="Background" Value="{StaticResource CustomerGradient}" />
+        <Setter Property="Text" Value="+" />
+        <Setter Property="TextColor" Value="White" />
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="CornerRadius" Value="20" />
+        <Setter Property="HeightRequest" Value="40" />
+        <Setter Property="WidthRequest" Value="40" />
+        <Setter Property="MinimumHeightRequest" Value="40" />
+        <Setter Property="MinimumWidthRequest" Value="40" />
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal">
+                        <VisualState.Setters>
+                            <Setter Property="Opacity" Value="1" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Property="Opacity" Value="0.35" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+
+    <Style x:Key="SectionTitle" TargetType="Label">
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" />
+    </Style>
+
+    <!-- The white search pill on the home page -->
+    <Style x:Key="SearchPill" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=White, Dark=#171C26}" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 26" />
+        <Setter Property="Padding" Value="16,0,12,0" />
+        <Setter Property="Shadow">
+            <Shadow Brush="#0F172A" Offset="0,6" Radius="14" Opacity="0.18" />
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

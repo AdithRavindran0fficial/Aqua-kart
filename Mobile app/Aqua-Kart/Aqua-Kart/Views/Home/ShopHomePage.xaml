@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="Aqua_Kart.Views.Home.ShopHomePage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:Aqua_Kart.Controls"
+    xmlns:models="clr-namespace:Aqua_Kart.Models"
+    xmlns:vm="clr-namespace:Aqua_Kart.ViewModels.Home"
+    x:DataType="vm:ShopHomeViewModel"
+    Title="Home"
+    Style="{StaticResource PageStyle}"
+    Shell.NavBarIsVisible="False">
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- Fixed top area: greeting and search -->
+        <Border Style="{StaticResource HeaderBorder}" Padding="20,16,20,22">
+            <VerticalStackLayout Spacing="14">
+                <Grid ColumnDefinitions="*,Auto">
+                    <VerticalStackLayout Spacing="0">
+                        <Label Style="{StaticResource HeaderSubtitle}" HorizontalTextAlignment="Start" Text="{Binding Greeting}" />
+                        <Label Style="{StaticResource HeaderTitle}" FontSize="26" HorizontalTextAlignment="Start" Text="Aqua Kart" SemanticProperties.HeadingLevel="Level1" />
+                    </VerticalStackLayout>
+                    <Border Grid.Column="1" BackgroundColor="#33FFFFFF" HeightRequest="46" WidthRequest="46" StrokeShape="RoundRectangle 23" StrokeThickness="0">
+                        <Label FontSize="22" HorizontalOptions="Center" Text="💧" VerticalOptions="Center" />
+                    </Border>
+                </Grid>
+
+                <Border Style="{StaticResource SearchPill}">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <Label FontSize="16" Text="🔍" VerticalOptions="Center" />
+                        <controls:FieldEntry
+                            Grid.Column="1"
+                            Style="{StaticResource FieldEntryStyle}"
+                            Placeholder="Search purifiers, filters, pumps..."
+                            ReturnCommand="{Binding SearchCommand}"
+                            ReturnType="Search"
+                            SemanticProperties.Description="Search products"
+                            Text="{Binding SearchText}" />
+                    </Grid>
+                </Border>
+            </VerticalStackLayout>
+        </Border>
+
+        <RefreshView Grid.Row="1" Command="{Binding LoadCommand}" IsRefreshing="{Binding IsRefreshing, Mode=TwoWay}">
+            <CollectionView Margin="16,0" ItemsSource="{Binding Products}">
+                <CollectionView.ItemsLayout>
+                    <GridItemsLayout HorizontalItemSpacing="12" Orientation="Vertical" Span="2" VerticalItemSpacing="12" />
+                </CollectionView.ItemsLayout>
+
+                <CollectionView.Header>
+                    <VerticalStackLayout Margin="0,0,0,12" Spacing="18">
+
+                        <Border Style="{StaticResource MessageBox}" BackgroundColor="{AppThemeBinding Light=#FEF2F2, Dark=#3B1518}" IsVisible="{Binding HasError}" Margin="0,12,0,0">
+                            <Label FontSize="13" Text="{Binding ErrorMessage}" TextColor="{AppThemeBinding Light=#B91C1C, Dark=#FCA5A5}" />
+                        </Border>
+
+                        <!-- Banners -->
+                        <VerticalStackLayout Margin="0,14,0,0" Spacing="8">
+                            <CarouselView x:Name="BannerCarousel" HeightRequest="158" IndicatorView="BannerIndicator" ItemsSource="{Binding Banners}" Loop="True">
+                                <CarouselView.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:PromoBanner">
+                                        <Border Margin="2,0" Background="{Binding Background}" StrokeShape="RoundRectangle 24" StrokeThickness="0">
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer
+                                                    Command="{Binding OpenBannerCommand, Source={RelativeSource AncestorType={x:Type vm:ShopHomeViewModel}}, x:DataType=vm:ShopHomeViewModel}"
+                                                    CommandParameter="{Binding .}" />
+                                            </Border.GestureRecognizers>
+                                            <Grid>
+                                                <Ellipse Style="{StaticResource HeaderBubble}" HeightRequest="150" WidthRequest="150" HorizontalOptions="End" VerticalOptions="Start" Margin="0,-50,-40,0" />
+                                                <Ellipse Style="{StaticResource HeaderBubble}" HeightRequest="90" WidthRequest="90" HorizontalOptions="End" VerticalOptions="End" Margin="0,0,70,-30" />
+                                                <Label FontSize="70" HorizontalOptions="End" Margin="0,0,20,0" Opacity="0.95" Text="{Binding Emoji}" VerticalOptions="Center" />
+                                                <VerticalStackLayout Padding="22,0,110,0" Spacing="6" VerticalOptions="Center">
+                                                    <Label FontFamily="OpenSansSemibold" FontSize="21" LineBreakMode="WordWrap" Text="{Binding Title}" TextColor="White" />
+                                                    <Label FontSize="13" Text="{Binding Subtitle}" TextColor="#E6F6FF" />
+                                                    <Border BackgroundColor="White" HorizontalOptions="Start" Margin="0,6,0,0" Padding="14,6" StrokeShape="RoundRectangle 16" StrokeThickness="0">
+                                                        <Label FontFamily="OpenSansSemibold" FontSize="12" Text="Shop now" TextColor="#0F172A" />
+                                                    </Border>
+                                                </VerticalStackLayout>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </CarouselView.ItemTemplate>
+                            </CarouselView>
+                            <IndicatorView x:Name="BannerIndicator" HorizontalOptions="Center" IndicatorColor="#CBD5E1" SelectedIndicatorColor="#0891B2" IndicatorSize="8" />
+                        </VerticalStackLayout>
+
+                        <!-- Categories -->
+                        <VerticalStackLayout IsVisible="{Binding Categories.Count}" Spacing="10">
+                            <Label Style="{StaticResource SectionTitle}" Text="Shop by category" />
+                            <ScrollView HorizontalScrollBarVisibility="Never" Orientation="Horizontal">
+                                <HorizontalStackLayout BindableLayout.ItemsSource="{Binding Categories}" Spacing="14">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:CategoryTile">
+                                            <VerticalStackLayout Spacing="6" WidthRequest="78">
+                                                <VerticalStackLayout.GestureRecognizers>
+                                                    <TapGestureRecognizer
+                                                        Command="{Binding OpenCategoryCommand, Source={RelativeSource AncestorType={x:Type vm:ShopHomeViewModel}}, x:DataType=vm:ShopHomeViewModel}"
+                                                        CommandParameter="{Binding .}" />
+                                                </VerticalStackLayout.GestureRecognizers>
+                                                <Border BackgroundColor="{Binding Tint}" HeightRequest="68" StrokeShape="RoundRectangle 24" StrokeThickness="0" WidthRequest="68">
+                                                    <Label FontSize="30" HorizontalOptions="Center" Text="{Binding Emoji}" VerticalOptions="Center" />
+                                                </Border>
+                                                <Label FontFamily="OpenSansSemibold" FontSize="12" HorizontalTextAlignment="Center" LineBreakMode="TailTruncation" Text="{Binding Name}" />
+                                            </VerticalStackLayout>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </HorizontalStackLayout>
+                            </ScrollView>
+                        </VerticalStackLayout>
+
+                        <!-- Featured -->
+                        <VerticalStackLayout IsVisible="{Binding HasFeatured}" Spacing="10">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Style="{StaticResource SectionTitle}" Text="{Binding FeaturedTitle}" VerticalOptions="Center" />
+                                <Button Grid.Column="1" Style="{StaticResource LinkButton}" Command="{Binding SeeAllCommand}" Text="See all" />
+                            </Grid>
+                            <ScrollView HorizontalScrollBarVisibility="Never" Orientation="Horizontal">
+                                <HorizontalStackLayout BindableLayout.ItemsSource="{Binding Featured}" Spacing="12">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="models:Product">
+                                            <controls:ProductCard AddClicked="OnAddClicked" WidthRequest="172" />
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </HorizontalStackLayout>
+                            </ScrollView>
+                        </VerticalStackLayout>
+
+                        <Label Style="{StaticResource SectionTitle}" Text="All products" />
+                    </VerticalStackLayout>
+                </CollectionView.Header>
+
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout Padding="24" Spacing="12">
+                        <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="#0891B2" />
+                        <Label Style="{StaticResource HintLabel}" HorizontalTextAlignment="Center" Text="{Binding EmptyMessage}" />
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:Product">
+                        <controls:ProductCard AddClicked="OnAddClicked" />
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+
+                <CollectionView.Footer>
+                    <BoxView HeightRequest="16" Color="Transparent" />
+                </CollectionView.Footer>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

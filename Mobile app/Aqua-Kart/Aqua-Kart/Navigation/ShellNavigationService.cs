@@ -24,7 +24,10 @@ public sealed class ShellNavigationService : INavigationService
         MainThread.BeginInvokeOnMainThread(() => window.Page = shell);
     }
 
-    public Task GoToAsync(string route, IDictionary<string, object>? parameters = null)
+    public bool IsStartupShell => Shell.Current is AppShell;
+
+    public Task GoToAsync(
+string route, IDictionary<string, object>? parameters = null)
     {
         var shell = Shell.Current ?? throw new InvalidOperationException("No active shell.");
         return parameters is null

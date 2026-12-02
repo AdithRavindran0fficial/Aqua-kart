@@ -10,6 +10,7 @@
                 <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
                 <ResourceDictionary Source="Resources/Styles/Components.xaml" />
                 <ResourceDictionary Source="Resources/Styles/AuthStyles.xaml" />
+                <ResourceDictionary Source="Resources/Styles/ShopStyles.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>
