@@ -1,26 +1,19 @@
 import { NextResponse } from "next/server";
-import { DEALER_ROLE } from "@/lib/dealer-store";
+import { canSeeDealerPrices } from "@/lib/catalog-viewer";
 import { getActiveProducts } from "@/lib/mobile-catalog";
-import { requireShopper } from "@/lib/shopper-auth";
 
-function errorResponse(message: string, status: number) {
-  return NextResponse.json({ error: message }, { status });
-}
-
-// Active products. Approved dealers also receive wholesale prices.
+// Public: anyone can browse the active products with retail prices.
+// Wholesale prices are added only for approved dealers.
 export async function GET(request: Request) {
   try {
-    const shopper = await requireShopper(request);
-
-    if ("error" in shopper) {
-      return errorResponse(shopper.error, shopper.status);
-    }
-
     return NextResponse.json(
-      await getActiveProducts(shopper.role === DEALER_ROLE),
+      await getActiveProducts(await canSeeDealerPrices(request)),
     );
   } catch (error) {
     console.error("Could not fetch products:", error);
-    return errorResponse("Failed to load products.", 500);
+    return NextResponse.json(
+      { error: "Failed to load products." },
+      { status: 500 },
+    );
   }
 }

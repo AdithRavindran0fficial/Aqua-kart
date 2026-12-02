@@ -66,6 +66,7 @@ export async function getActiveProducts(
         imageUrl: String(data.imageUrl ?? ""),
         retailPrice: Number(data.retailPrice),
         inStock: Number(data.stockQuantity ?? 0) > 0,
+        isFeatured: data.isFeatured === true,
         categoryId: String(data.categoryId),
         categoryName: categoryNames.get(data.categoryId) ?? "",
       };

@@ -44,6 +44,8 @@ export interface MobileProduct {
   // Sent only to approved dealers. Customers never receive this field.
   wholesalePrice?: number;
   inStock: boolean;
+  // Chosen to appear on the home page
+  isFeatured: boolean;
   categoryId: string;
   categoryName: string;
 }
